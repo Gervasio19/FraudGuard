@@ -1,6 +1,7 @@
 # Phase 5B-3 Report — Calibration, Criteria E1 and E2, Champion Decision
 
-> **Status (2026-11-14):** implemented and verified; awaiting mentor review; not committed.
+> **Status (2026-11-22): TECHNICALLY COMPLETED — MENTOR REVIEW PENDING.** Implemented and verified; 421/421 tests pass; reproducibility verified; committed in `7b1b12f` (2026-11-15) and pushed to `main`. Formal mentor approval is pending (Section 12).
+> *Superseded status (2026-11-14):* implemented and verified; awaiting mentor review; not committed.
 > **Result type:** development results on validation (42,722 rows, 56 frauds). No test row was fitted, scored or used. No operational threshold or operating point is selected.
 > **Results file:** `reports/phase5b3_results.json`. **Figures:** `reports/figures/phase5b3_*.png`.
 > **Evidence labels:** every number below is `observed_dataset`, `model_generated`, `assumed_scenario_input` or `simulated_outcome`. The last two are **hypothetical**. Section 6 is the only section that contains them, and it is marked as such.
@@ -233,3 +234,47 @@ Focused: 87/87. Full suite: **421/421** with `-W error::FutureWarning` (334 befo
 - **Scenarios:** every cost and capacity value is hypothetical. Fixed-K is retrospective; the time-based queue is deferred (D3).
 - **Fitter equivalence:** the LR calibrator differs from scikit-learn's public calibrator by 2 × 10⁻⁶ in logit, because scikit-learn stops earlier (Section 3.2).
 - **Not done:** the time-based queue, per-scenario thresholds, the W1 → W2 replay (step 8), the freeze manifest (step 9) and the final test evaluation (step 11).
+
+## 12. Closure and technical review summary for the mentor (2026-11-22)
+
+**Status: TECHNICALLY COMPLETED — MENTOR REVIEW PENDING.**
+
+| Item | State |
+|---|---|
+| Implementation and experiments | complete (real project data, validation only) |
+| Tests | 421/421 pass (`-W error::FutureWarning`) |
+| Reproducibility | repeat run identical except `runtime_seconds`; figures byte-identical |
+| Commit | `7b1b12f`, "Complete 5B-3 calibration and champion selection", 2026-11-15, pushed to `main` |
+| Formal mentor approval | **pending**; not claimed here |
+
+The remaining mentor review is a **lightweight approval gate** on the recorded results. It does not reopen the implementation; any change requested would be logged as a separate, validation-informed decision.
+
+**1. Calibration methodology and validity.**
+- Sigmoid (Platt) fitted on `T_cal` only (C-A, 28 frauds), on `decision_function` scores, with the frozen failure rule.
+- Both calibrators are valid (A > 0, converged, non-constant logits), all 2,000 `T_cal` bootstrap refits are valid, and ranking is preserved exactly.
+- The own fitter matches the public scikit-learn calibrator to 5e-9 for HGB and 2e-6 for LR. The LR gap is optimizer tolerance on scikit-learn's side, and it is documented (Section 3.2).
+- Validity limits:
+  - both models under-predict on validation (O/E 1.22 and 1.31), consistent with the `T_cal` → validation prevalence shift;
+  - only the top reliability bin is interpretable.
+- Calibration was reported, not acted upon, and it is not a champion gate.
+
+**2. Champion selection methodology.**
+- The frozen protocol Section 4.3 rule: LR is the default, and HGB is promoted only if E1 and E2 both pass.
+- `champion_decision(e1, e2)` takes only the two gate records. Calibration, fixed-K results and the hypothetical scenarios could not influence it.
+
+**3. E1 and E2 interpretation.**
+- **E1 (conditional):** the 95% CBB intervals for ΔAP contain 0 at every envelope length. That means no evidence of a difference at this sample size, not equivalence. It also measures conditional uncertainty only, without selection optimism.
+- **E2 (selection-aware heuristic):** 1,984 of 2,000 splits usable; frequency 77.2% (< 90%); median +0.0124. The frequency is a descriptive stability statistic, not a probability that HGB is better. Re-selection is unstable (each candidate chosen in about 23% of splits).
+
+**4. Why LR-10 remains champion.** HGB-14 fails both gates, so the default holds. This is "no sufficient evidence for replacement", not "LR is better". At equal alert volume the two models catch the same frauds within one (model-generated), which is consistent with the decision but was not an input to it.
+
+**5. Limitations and open concerns (none material to the result).**
+- Low power (56 validation frauds; about 20 per held-out half).
+- Approximate block-bootstrap intervals (11–31 effective blocks).
+- The calibration prevalence shift.
+- The 2e-6 LR fitter gap.
+- The logged D3 ordering deviation (the decision uses step 6 only).
+- Steps not yet done: the time-based queue, per-scenario thresholds, the W1 → W2 replay, the freeze manifest and the test evaluation.
+- No issue was found that could invalidate the results.
+
+**Next step (separate approval required):** Phase 5B-4, the W1 → W2 temporal replay (protocol Section 10, step 8). It is a diagnostic that never changes the step-7 decision.

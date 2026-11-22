@@ -2,7 +2,7 @@
 
 FraudGuard is an educational portfolio project on machine learning for credit-card fraud detection. It uses a public, anonymized dataset. It is not a production system and makes no claim of operational effectiveness.
 
-**Status (2026-11-14):**
+**Status (2026-11-22):**
 - Phases 1–4 are complete; Phase 4 (model development and evaluation) is mentor-approved.
 - Phase 5A, the experimental protocol, is approved and closed. The approved protocol is [docs/phase_5a_experimental_protocol.md](docs/phase_5a_experimental_protocol.md) (Revision 4), with implementation clarifications in its Appendix C.
 - **Phase 5B-0** (protocol and documentation remediation, reproducibility infrastructure) is **complete and mentor-approved** (2026-11-11).
@@ -12,7 +12,7 @@ FraudGuard is an educational portfolio project on machine learning for credit-ca
   - HGB's small advantage is concentrated in the second validation window and does not change frauds caught at the illustrative alert capacities.
   - See [docs/reports/PHASE_5B_2_REPORT.md](docs/reports/PHASE_5B_2_REPORT.md).
 - **Phase 5B-2 part II** (protocol step 2): all 28 pre-registered configurations were fitted and scored. The pre-registered rule records LR-10 (the Phase 4 configuration, AP 0.8536) and HGB-14 (AP 0.8686) as candidates for the later gates. It is committed (`e4f60ee`).
-- **Phase 5B-3** (calibration, criteria E1 and E2, champion decision) is implemented and awaiting mentor review; not committed.
+- **Phase 5B-3** (calibration, criteria E1 and E2, champion decision): **TECHNICALLY COMPLETED — MENTOR REVIEW PENDING.** Committed in `7b1b12f` and pushed to `main`; 421/421 tests pass; a repeat run reproduced the results. Formal mentor approval is pending; it is a lightweight approval gate, not a reopening of the implementation.
   - **Champion: LR-10** (the Phase 4 Logistic Regression configuration). HGB-14 failed both pre-registered gates. That means not enough evidence for replacement with 56 validation frauds, not that LR is better.
   - Both models are calibrated with a sigmoid on `T_cal`, and calibration is evaluated separately from ranking.
   - At equal alert volume, the two models catch the same frauds within one.
@@ -193,11 +193,11 @@ To record your own environment, run `python -m src.reproducibility.manifest envi
 | `reports/phase5b1_results.json` | Phase 5B-1: `T_fit`/`T_cal` counts, E2 usability, three-track Phase 4 continuity (development figures) | yes |
 | `reports/phase5b2_results.json` | Phase 5B-2: experiments E0–E3, tracks A/B/C, fixed-K, windows, held-out-half stability (development figures) | yes |
 | `reports/phase5b2_grid_results.json` | Protocol step 2: 28-configuration grid metrics, tracks, determinism, step-3 candidates (development figures) | yes |
-| `reports/phase5b3_results.json` | Phase 5B-3: calibrators and calibration evaluation, criteria E1 and E2, champion decision, fixed-K comparison; every block carries an evidence class, and scenario blocks are labelled hypothetical (development figures) | yes, once committed |
+| `reports/phase5b3_results.json` | Phase 5B-3: calibrators and calibration evaluation, criteria E1 and E2, champion decision, fixed-K comparison; every block carries an evidence class, and scenario blocks are labelled hypothetical (development figures) | yes (`7b1b12f`) |
 | `reports/environment_manifest.json` | Environment, dataset fingerprint, commit, seeds | yes |
 | `docs/templates/phase5_freeze_manifest.template.json` | Empty template of the Phase 5 freeze manifest (no results) | yes |
-| `reports/figures/phase5b3_reliability_lr.png`, `phase5b3_reliability_hgb.png` | Phase 5B-3 reliability diagrams (model-generated; frozen decade bins, log scale) | yes, once committed |
-| `reports/figures/phase5b3_fixed_k_scenarios.png` | Frauds caught at fixed K (model-generated) and analyst-hours under assumed review minutes (**hypothetical** scenario figure) | yes, once committed |
+| `reports/figures/phase5b3_reliability_lr.png`, `phase5b3_reliability_hgb.png` | Phase 5B-3 reliability diagrams (model-generated; frozen decade bins, log scale) | yes (`7b1b12f`) |
+| `reports/figures/phase5b3_fixed_k_scenarios.png` | Frauds caught at fixed K (model-generated) and analyst-hours under assumed review minutes (**hypothetical** scenario figure) | yes (`7b1b12f`) |
 | `artifacts/` | Fitted models, if ever saved | **no** |
 | `data/raw/`, `data/processed/` | Datasets | **no** |
 
@@ -269,7 +269,7 @@ Simulated savings, hypothetical costs and assumed capacities are never actual bu
    - **5B-0** protocol and documentation remediation, reproducibility infrastructure: complete, mentor-approved (2026-11-11).
    - **5B-1** E2 usability, `T_fit`/`T_cal` partition helper, three-track Phase 4 continuity: committed (2026-11-11).
    - **5B-2** controlled experiments E0–E3 and the 28-configuration grid (candidates LR-10 and HGB-14): committed (`e4f60ee`).
-   - **5B-3** calibration, criteria E1/E2 and the champion decision (LR-10 retained); fixed-K comparison with labelled hypothetical scenarios: implemented, awaiting mentor review (2026-11-14).
+   - **5B-3** calibration, criteria E1/E2 and the champion decision (LR-10 retained); fixed-K comparison with labelled hypothetical scenarios: **TECHNICALLY COMPLETED — MENTOR REVIEW PENDING** (committed and pushed in `7b1b12f`, 2026-11-15; formal mentor approval pending).
    - **Later stages** (time-based queue and per-scenario thresholds, W1 → W2 replay, freeze manifest, final test): not started; each stage starts only on explicit approval.
 6. Results communication and project presentation: not started.
 

@@ -2,7 +2,8 @@
 
 ## Current status
 
-- **Current phase:** Phase 5 — **Phase 5B-3 (calibration, criteria E1 and E2, champion decision; protocol Section 4.2 steps 4, 6, 7 and the fixed-K part of step 5) implemented and verified, awaiting mentor review (2026-11-14); not committed.** Champion: **LR-10** (E1 and E2 both fail; no sufficient evidence for replacement). See the Phase 5B-3 session below and `docs/reports/PHASE_5B_3_REPORT.md`.
+- **Current phase:** Phase 5 — **Phase 5B-3 (calibration, criteria E1 and E2, champion decision; protocol Section 4.2 steps 4, 6, 7 and the fixed-K part of step 5): TECHNICALLY COMPLETED — MENTOR REVIEW PENDING (closed 2026-11-22).** Committed in `7b1b12f` and pushed to `main`; 421/421 tests; reproducibility verified. Champion: **LR-10** (HGB-14 fails E1 and E2; no sufficient evidence for replacement). Formal mentor approval is pending. See the Phase 5B-3 closure and session entries below and `docs/reports/PHASE_5B_3_REPORT.md`.
+- *Previous status line (end of the Phase 5B-3 session, 2026-11-14):* Phase 5B-3 implemented and verified, awaiting mentor review; not committed. *(Resolved: committed and pushed in `7b1b12f`.)*
 - *Previous status line (end of Phase 5B-2):* Phase 5B-2 parts I and II are **committed in `e4f60ee`** ("Complete Phase 5B-2"; verified as HEAD on 2026-11-14). *(Corrected 2026-11-14: the lines below that say Phase 5B-2 is "awaiting mentor review; not committed" describe the state before that commit.)*
 - *Earlier status line (end of Phase 5B-2 part II):* Phase 5 — **Phase 5B-2 part II (protocol Section 4.2 step 2: the 28-configuration grid; step-3 candidates LR-10 and HGB-14 recorded) implemented and verified, awaiting mentor review (2026-11-11); not committed.** Part I (experiments E0–E3) was mentor-approved with a scope clarification (E1/E3 exploratory only).
 - *Previous status line (end of part I):* Phase 5 — **Phase 5B-2 (controlled experiments E0–E3: LR / HGB × baseline / + `log1p(Amount)`) implemented and verified, awaiting mentor review (2026-11-11); not committed.** See the Phase 5B-2 session below and `docs/reports/PHASE_5B_2_REPORT.md`. Phase 5 is not complete.
@@ -16,6 +17,21 @@
 - **Phase 4:** Model Development & Evaluation, **complete and mentor-approved (2026-11-08)**. Phase 4a (chronological partitioning) is committed in `37d4521`. Phase 4b (baseline modeling) is committed in `4b5b94b`. **Phase 4c (threshold analysis and temporal stability) is approved and complete**, committed in `cffc32c`. The retrospective documentation remediation of Phases 1–4 is complete (see the sessions below). The Phase 1, Phase 2 and Phase 3 reports are committed. The Phase 4c completion work (common-reference comparison) and the Phase 4 retrospective report are committed in `1f510f7`.
 - **Key commits on branch `main`** (verified 2026-11-08): the Phase 1 remediation (`0459921`), the Phase 2 report (`9b52a8a`), the Phase 3 report (`ac178c3`), the Phase 4 completion (`1f510f7`, `Complete Phase 4 model development and evaluation`) and the Phase 5 design documentation (`a84f94a`, originally `4c463f4`, `docs: finalize approved Phase 5 design documentation`). Use `git log` for the current `HEAD`.
 - **Documentation set:** `README.md`, `docs/PROJECT_CONTEXT.md`, `docs/WORK_LOG.md`, `docs/TECHNICAL_DOCUMENTATION.md` (created in Phase 4b), and `docs/FINAL_REPORT.md` (a pending placeholder, created in Phase 4b). Topic documents: `docs/business_understanding.md`, `docs/validation_strategy.md`. Retrospective phase reports: `docs/reports/` (Phase 1: `phase1_foundation.md`; Phase 2: `phase2_data_understanding.md`; Phase 3: `phase3_data_splitting.md`; Phase 4: `phase4_model_development.md`, committed in `1f510f7`; Phase 5B-0: `PHASE_5B_0_COMPLETION_REPORT.md`; created in the sessions below). Phase 5 protocol: `docs/phase_5a_experimental_protocol.md`. Policy: `docs/result_storage_policy.md`. Dataset: `data/README.md`.
+
+## Phase 5B-3 closure — TECHNICALLY COMPLETED — MENTOR REVIEW PENDING (2026-11-22)
+
+Documentation-only reconciliation. No model code, experiment, threshold, calibration parameter or test-partition access changed.
+
+- **Verified [V]:**
+  - The implementation commit `7b1b12f` ("Complete 5B-3 calibration and champion selection", 2026-11-15; 24 files) is on `main`, and `main` matched `origin/main` with a clean working tree before this closure.
+  - Recorded verification (2026-11-14): 421/421 tests passed; a repeat run was identical except `runtime_seconds`; the figures were byte-identical.
+- **Established results (unchanged):**
+  - LR-10 is retained as champion.
+  - HGB-14 fails E1: the CBB 95% lower bound of ΔAP is below 0 at 10, 15 and 30 min.
+  - HGB-14 fails E2: held-out split-stability frequency 77.2% < 90%.
+- **Status:** technical completion is recorded. **Formal mentor approval is pending** and is not claimed here. It is a lightweight approval gate on the recorded results, not a reason to reopen the implementation.
+- **Technical review for the mentor:** the closure section of `docs/reports/PHASE_5B_3_REPORT.md` (Section 12). No material issue that could invalidate the results was found.
+- **Next (separate approval required):** Phase 5B-4, the W1 → W2 temporal replay (protocol step 8).
 
 ## Phase 5B-3 session — calibration, criteria E1/E2, champion decision (2026-11-14)
 
@@ -48,7 +64,7 @@ Started on the mentor's approval of the readiness assessment with decisions D1�
 - **Status correction:** PROJECT_CONTEXT and this log now record Phase 5B-2 as committed in `e4f60ee`. Historical lines are kept and marked.
 - **Reproducibility [V]:** a second full run is identical except `runtime_seconds`.
 - **Tests [V]:** focused 87/87 (calibration 24, bootstrap 20, E2 11, runner 19, hypothetical disclosure 13); full suite 421/421 with `-W error::FutureWarning` (334 before Phase 5B-3). Result file 325,156 B (within the 5 MB target); the three figures are byte-identical across runs.
-- **Not done:** the time-based queue, per-scenario thresholds, the W1 → W2 replay, the freeze manifest and any test evaluation. No commit.
+- **Not done:** the time-based queue, per-scenario thresholds, the W1 → W2 replay, the freeze manifest and any test evaluation. No commit. *(Resolved: committed and pushed in `7b1b12f`, 2026-11-15; see the closure entry above.)*
 
 ## Phase 5B-2 session, part II — protocol Section 4.2 step 2: 28-configuration grid (2026-11-11)
 
