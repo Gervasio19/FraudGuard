@@ -2,7 +2,8 @@
 
 ## Current status
 
-- **Current phase:** Phase 5 — **Phase 5B-3 (calibration, criteria E1 and E2, champion decision; protocol Section 4.2 steps 4, 6, 7 and the fixed-K part of step 5): TECHNICALLY COMPLETED — MENTOR REVIEW PENDING (closed 2026-11-22).** Committed in `7b1b12f` and pushed to `main`; 421/421 tests; reproducibility verified. Champion: **LR-10** (HGB-14 fails E1 and E2; no sufficient evidence for replacement). Formal mentor approval is pending. See the Phase 5B-3 closure and session entries below and `docs/reports/PHASE_5B_3_REPORT.md`.
+- **Current phase:** Phase 5 — **Phase 5B-3 (calibration, criteria E1 and E2, champion decision; protocol Section 4.2 steps 4, 6, 7 and the fixed-K part of step 5): COMPLETED — MENTOR APPROVED (2026-11-22).** Implementation in `7b1b12f`, documentation closure in `5cb25ba`; 421/421 tests; reproducibility verified. Champion: **LR-10** (HGB-14 fails E1 and E2; no sufficient evidence for replacement). Next: Phase 5B-4 (W1 → W2 temporal replay), only on separate approval. See the Phase 5B-3 approval, closure and session entries below and `docs/reports/PHASE_5B_3_REPORT.md`.
+- *Previous status line (Phase 5B-3 technical closure, `5cb25ba`):* TECHNICALLY COMPLETED — MENTOR REVIEW PENDING; formal mentor approval pending. *(Resolved: approved 2026-11-22.)*
 - *Previous status line (end of the Phase 5B-3 session, 2026-11-14):* Phase 5B-3 implemented and verified, awaiting mentor review; not committed. *(Resolved: committed and pushed in `7b1b12f`.)*
 - *Previous status line (end of Phase 5B-2):* Phase 5B-2 parts I and II are **committed in `e4f60ee`** ("Complete Phase 5B-2"; verified as HEAD on 2026-11-14). *(Corrected 2026-11-14: the lines below that say Phase 5B-2 is "awaiting mentor review; not committed" describe the state before that commit.)*
 - *Earlier status line (end of Phase 5B-2 part II):* Phase 5 — **Phase 5B-2 part II (protocol Section 4.2 step 2: the 28-configuration grid; step-3 candidates LR-10 and HGB-14 recorded) implemented and verified, awaiting mentor review (2026-11-11); not committed.** Part I (experiments E0–E3) was mentor-approved with a scope clarification (E1/E3 exploratory only).
@@ -18,7 +19,19 @@
 - **Key commits on branch `main`** (verified 2026-11-08): the Phase 1 remediation (`0459921`), the Phase 2 report (`9b52a8a`), the Phase 3 report (`ac178c3`), the Phase 4 completion (`1f510f7`, `Complete Phase 4 model development and evaluation`) and the Phase 5 design documentation (`a84f94a`, originally `4c463f4`, `docs: finalize approved Phase 5 design documentation`). Use `git log` for the current `HEAD`.
 - **Documentation set:** `README.md`, `docs/PROJECT_CONTEXT.md`, `docs/WORK_LOG.md`, `docs/TECHNICAL_DOCUMENTATION.md` (created in Phase 4b), and `docs/FINAL_REPORT.md` (a pending placeholder, created in Phase 4b). Topic documents: `docs/business_understanding.md`, `docs/validation_strategy.md`. Retrospective phase reports: `docs/reports/` (Phase 1: `phase1_foundation.md`; Phase 2: `phase2_data_understanding.md`; Phase 3: `phase3_data_splitting.md`; Phase 4: `phase4_model_development.md`, committed in `1f510f7`; Phase 5B-0: `PHASE_5B_0_COMPLETION_REPORT.md`; created in the sessions below). Phase 5 protocol: `docs/phase_5a_experimental_protocol.md`. Policy: `docs/result_storage_policy.md`. Dataset: `data/README.md`.
 
+## Phase 5B-3 mentor approval — COMPLETED — MENTOR APPROVED (2026-11-22)
+
+Documentation-only. No model code, experiment, result, threshold, calibration parameter or test-partition access changed.
+
+- **Decision:** the mentor completed the review and **approved Phase 5B-3 on 2026-11-22**, based on the technical completion report. No unresolved technical blocker was identified.
+- **Record:** technical implementation in `7b1b12f`; documentation closure in `5cb25ba`.
+- **Results (unchanged):** LR-10 remains the champion; HGB-14 failed E1 and E2; the test partition has not been accessed.
+- **No further Phase 5B-3 implementation work is required.**
+- **Next:** Phase 5B-4, the W1 → W2 temporal replay. It is not started and waits for a separate requirements discussion and approval.
+
 ## Phase 5B-3 closure — TECHNICALLY COMPLETED — MENTOR REVIEW PENDING (2026-11-22)
+
+*(Historical entry; superseded by the mentor approval above.)*
 
 Documentation-only reconciliation. No model code, experiment, threshold, calibration parameter or test-partition access changed.
 

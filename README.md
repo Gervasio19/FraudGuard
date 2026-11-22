@@ -12,7 +12,7 @@ FraudGuard is an educational portfolio project on machine learning for credit-ca
   - HGB's small advantage is concentrated in the second validation window and does not change frauds caught at the illustrative alert capacities.
   - See [docs/reports/PHASE_5B_2_REPORT.md](docs/reports/PHASE_5B_2_REPORT.md).
 - **Phase 5B-2 part II** (protocol step 2): all 28 pre-registered configurations were fitted and scored. The pre-registered rule records LR-10 (the Phase 4 configuration, AP 0.8536) and HGB-14 (AP 0.8686) as candidates for the later gates. It is committed (`e4f60ee`).
-- **Phase 5B-3** (calibration, criteria E1 and E2, champion decision): **TECHNICALLY COMPLETED — MENTOR REVIEW PENDING.** Committed in `7b1b12f` and pushed to `main`; 421/421 tests pass; a repeat run reproduced the results. Formal mentor approval is pending; it is a lightweight approval gate, not a reopening of the implementation.
+- **Phase 5B-3** (calibration, criteria E1 and E2, champion decision): **COMPLETED — MENTOR APPROVED** (mentor review completed and approved 2026-11-22). Implementation in `7b1b12f`, documentation closure in `5cb25ba`; 421/421 tests pass; a repeat run reproduced the results. LR-10 remains the champion. No further 5B-3 work is required.
   - **Champion: LR-10** (the Phase 4 Logistic Regression configuration). HGB-14 failed both pre-registered gates. That means not enough evidence for replacement with 56 validation frauds, not that LR is better.
   - Both models are calibrated with a sigmoid on `T_cal`, and calibration is evaluated separately from ranking.
   - At equal alert volume, the two models catch the same frauds within one.
@@ -269,7 +269,7 @@ Simulated savings, hypothetical costs and assumed capacities are never actual bu
    - **5B-0** protocol and documentation remediation, reproducibility infrastructure: complete, mentor-approved (2026-11-11).
    - **5B-1** E2 usability, `T_fit`/`T_cal` partition helper, three-track Phase 4 continuity: committed (2026-11-11).
    - **5B-2** controlled experiments E0–E3 and the 28-configuration grid (candidates LR-10 and HGB-14): committed (`e4f60ee`).
-   - **5B-3** calibration, criteria E1/E2 and the champion decision (LR-10 retained); fixed-K comparison with labelled hypothetical scenarios: **TECHNICALLY COMPLETED — MENTOR REVIEW PENDING** (committed and pushed in `7b1b12f`, 2026-11-15; formal mentor approval pending).
+   - **5B-3** calibration, criteria E1/E2 and the champion decision (LR-10 retained); fixed-K comparison with labelled hypothetical scenarios: **COMPLETED — MENTOR APPROVED** (2026-11-22; implementation `7b1b12f`, documentation closure `5cb25ba`).
    - **Later stages** (time-based queue and per-scenario thresholds, W1 → W2 replay, freeze manifest, final test): not started; each stage starts only on explicit approval.
 6. Results communication and project presentation: not started.
 

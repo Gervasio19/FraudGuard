@@ -1,6 +1,7 @@
 # Phase 5B-3 Report — Calibration, Criteria E1 and E2, Champion Decision
 
-> **Status (2026-11-22): TECHNICALLY COMPLETED — MENTOR REVIEW PENDING.** Implemented and verified; 421/421 tests pass; reproducibility verified; committed in `7b1b12f` (2026-11-15) and pushed to `main`. Formal mentor approval is pending (Section 12).
+> **Status (2026-11-22): COMPLETED — MENTOR APPROVED.** Mentor review completed and approved on 2026-11-22. Implementation in `7b1b12f` (2026-11-15), documentation closure in `5cb25ba`; 421/421 tests pass; reproducibility verified. LR-10 remains the champion. No further Phase 5B-3 work is required (Section 12).
+> *Superseded status (technical closure, `5cb25ba`):* TECHNICALLY COMPLETED — MENTOR REVIEW PENDING.
 > *Superseded status (2026-11-14):* implemented and verified; awaiting mentor review; not committed.
 > **Result type:** development results on validation (42,722 rows, 56 frauds). No test row was fitted, scored or used. No operational threshold or operating point is selected.
 > **Results file:** `reports/phase5b3_results.json`. **Figures:** `reports/figures/phase5b3_*.png`.
@@ -237,7 +238,7 @@ Focused: 87/87. Full suite: **421/421** with `-W error::FutureWarning` (334 befo
 
 ## 12. Closure and technical review summary for the mentor (2026-11-22)
 
-**Status: TECHNICALLY COMPLETED — MENTOR REVIEW PENDING.**
+**Status: COMPLETED — MENTOR APPROVED** (2026-11-22). *Earlier status at technical closure:* TECHNICALLY COMPLETED — MENTOR REVIEW PENDING.
 
 | Item | State |
 |---|---|
@@ -245,9 +246,10 @@ Focused: 87/87. Full suite: **421/421** with `-W error::FutureWarning` (334 befo
 | Tests | 421/421 pass (`-W error::FutureWarning`) |
 | Reproducibility | repeat run identical except `runtime_seconds`; figures byte-identical |
 | Commit | `7b1b12f`, "Complete 5B-3 calibration and champion selection", 2026-11-15, pushed to `main` |
-| Formal mentor approval | **pending**; not claimed here |
+| Documentation closure | `5cb25ba`, "docs: close Phase 5B-3 technical completion" |
+| Formal mentor approval | **approved, 2026-11-22**, on the technical completion report; no unresolved technical blocker |
 
-The remaining mentor review is a **lightweight approval gate** on the recorded results. It does not reopen the implementation; any change requested would be logged as a separate, validation-informed decision.
+The mentor review was a lightweight approval gate on the recorded results and has been passed. No further Phase 5B-3 implementation work is required; any later change would be logged as a separate, validation-informed decision.
 
 **1. Calibration methodology and validity.**
 - Sigmoid (Platt) fitted on `T_cal` only (C-A, 28 frauds), on `decision_function` scores, with the frozen failure rule.
