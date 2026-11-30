@@ -1,6 +1,6 @@
 # Phase 5B-4 Report — Step 5 Completion and the W1 → W2 Decision Replay
 
-> **Status (2026-12-01): IMPLEMENTED AND VERIFIED — AWAITING MENTOR REVIEW.** Committed locally in two commits (part A, then part B with this report); see `git log`. Not pushed. Phases 5B-5 (freeze manifest, test evaluation) and 5C have not started.
+> **Status (2026-12-01): TECHNICALLY COMPLETED — MENTOR REVIEW PENDING.** Committed in two commits (part A, then part B with this report); see `git log`. Formal mentor approval is pending and is not claimed here. Four conventions that the protocol did not pre-register are pending mentor review (Section 10). Phases 5B-5 (freeze manifest, test evaluation) and 5C have not started.
 > **Result type:** development results on validation (42,722 rows, 56 frauds). No test row was fitted, scored or used. **The champion is unchanged: LR-10** (decided in Phase 5B-3 by E1 + E2 only).
 > **Results file:** `reports/phase5b4_results.json`. **Figures:** `reports/figures/phase5b4_*.png`.
 > **Evidence labels:** every number below is `observed_dataset`, `model_generated`, `assumed_scenario_input` or `simulated_outcome`. The last two are **hypothetical [H]**. Capacities, SLAs and the review-cost ratio R are assumed, not observed. Costs are in review units, not money.
@@ -60,7 +60,7 @@ Event ordering exactly as Section 9.3 (first slot at t₀ + Δ, inclusive SLA bo
 - **Bucketed top-k cross-check (Section 9.4)** over start offsets 0/15/30/45 min agrees with the online queue within 3 frauds at s ≤ 2 h (for example c = 10, s = 1 h: LR-10 40–43, HGB-14 41–43, oracle 45–47 vs online 41, 40, 45). At s = 4 h bucketing is up to 5 frauds more generous, because it ranks a whole 4-hour bucket retrospectively.
 - **Figure:** `reports/figures/phase5b4_queue_recall.png` (hypothetical label in the title).
 
-Conventions fixed in 5B-4 (in code, before the corresponding results were computed; listed for mentor review): matched budget K = number of queue slots; bucket edges `t₀ + o + j·S`, half-open, clipped to the period, with `floor(c·length/3600)` reviews for a partial bucket at either end; peak backlog = eligible unreviewed rows after expiry, before selection; P90 delay = NumPy linear interpolation.
+Conventions fixed in 5B-4 (in code, before the corresponding results were computed; pending mentor review, Section 10): matched budget K = number of queue slots; bucket edges `t₀ + o + j·S`, half-open, clipped to the period, with `floor(c·length/3600)` reviews for a partial bucket at either end; peak backlog = eligible unreviewed rows after expiry, before selection; P90 delay = NumPy linear interpolation.
 
 ## 4. Part A — per-R thresholds on validation [assumed_scenario_input → simulated_outcome] — **HYPOTHETICAL**
 
@@ -199,7 +199,13 @@ Full suite: **485/485** with `-W error::FutureWarning` (445 after part A; 421 be
 - **Interpretation D2** (owner): Q3 per family, as listed in Section 1. Logged as a documented interpretation of Section 10.3, not a design change.
 - **Decision D3** (owner): the empirical threshold rule. It refines Section 6.6, which named the threshold but not its candidates or tie rule.
 - **Score-match wording:** the grid file stores summaries, not score vectors; the exact match is on the summaries (Section 2).
-- **Conventions fixed in 5B-4 for mentor review** (not pre-registered in the protocol; fixed in code before the corresponding results were computed): matched budget K = queue slots; bucket edges and proration; peak backlog definition; leave-one-burst-out removes the burst's fraud rows only and keeps the clock; leave-one-block-out removes one 15-min W2 block (11 blocks, last 48 s) and keeps the clock; the 10-min sensitivity resamples whole blocks i.i.d. (16 per window, last partial) and drops zero-fraud replicates (none occurred); per-replicate regret uses the W2-resample oracle (max family AP; W2-resample cost-optimal threshold for the replicate-selected configuration); cost per hour divides by the nominal window duration.
+- **Four conventions not pre-registered in the protocol — PENDING MENTOR REVIEW.** Each was fixed in code before the corresponding results were computed; none is approved yet:
+  1. **Matched-budget K:** the recall gap vs fixed-K (Section 9.5) uses K = the queue's number of review slots (25 / 51 / 102 / 255 on validation).
+  2. **Partial-bucket proration (Section 9.4):** bucket edges `t₀ + o + j·S`, half-open, clipped to the period; a partial bucket at either end gets `floor(c·length/3600)` reviews.
+  3. **Leave-one-out definitions (W2 queue ranges):** leave-one-burst-out removes only the fraud rows of one burst; leave-one-block-out removes all rows of one 15-min W2 block (11 blocks, the last 48 s); the clock (period and slots) is kept in both.
+  4. **Per-replicate regret (Q3 band):** Q2 in each replicate is the W2-resample oracle: max family AP on the W2 resample, and the W2-resample cost-optimal threshold for the replicate-selected configuration.
+
+  Related implementation details, reported under the same pending status: peak backlog = eligible unreviewed rows after expiry and before selection; P90 delay by NumPy linear interpolation; the 10-min sensitivity resamples whole blocks i.i.d. (16 per window, last partial) and drops zero-fraud replicates (none occurred); cost per hour divides by the nominal window duration.
 - **Sample size:** 23 W1 frauds and 33 W2 frauds. Every replay range is wide and every rate moves in 3–4-point steps.
 - **i.i.d. resampling** ignores temporal dependence; the 10-min block version is a sensitivity with only 16 units.
 - **Scenarios:** every capacity, SLA and R is hypothetical; costs are in review units, not money.

@@ -3,7 +3,8 @@
 ## Verified repository facts
 
 - FraudGuard is an educational credit-card fraud detection project.
-- Current project phase: **Phase 5B-4: completion of protocol step 5 (time-based queue, bucketed top-k, per-R thresholds) and the W1 → W2 decision replay (step 8): IMPLEMENTED AND VERIFIED — AWAITING MENTOR REVIEW (2026-12-01).** Committed locally in two commits (see `git log`); not pushed.
+- Current project phase: **Phase 5B-4: completion of protocol step 5 (time-based queue, bucketed top-k, per-R thresholds) and the W1 → W2 decision replay (step 8): TECHNICALLY COMPLETED — MENTOR REVIEW PENDING (2026-12-01).** Committed in two commits (see `git log`). Formal mentor approval is pending and not claimed.
+  - Four conventions not pre-registered in the protocol are **pending mentor review** (report Section 10): matched-budget K = queue slots; partial-bucket proration; the leave-one-out definitions; the per-replicate regret definition.
   - Development results on validation only; no test row was fitted, scored or used. **The champion is unchanged: LR-10**, quoted read-only from Phase 5B-3; no 5B-4 output can change it.
   - Part A (all capacities, SLAs and R are hypothetical [H]): LR-10 and HGB-14 are within one fraud of each other in every queue scenario; the time constraint costs 3–6 frauds only at c = 10 reviews/hour. Bayes (p\* = 1/R) and empirical cost thresholds are recorded per R as inputs to the later freeze manifest.
   - Part B, the temporal-transfer diagnostic (does not affect the champion): W1 selects LR-12 and HGB-14; Q1 AP on W2 0.892 [Q3 0.798–0.969] and 0.916 [0.812–0.976]; no AP or cost regret is material; the replay champion is LR (same family as LR-10, different configuration). It checks the W1-trained procedure, not the full-validation champion.
