@@ -40,6 +40,7 @@ CHECKED_DOCUMENTS = (
     DOCS / "business_understanding.md",
     DOCS / "FINAL_REPORT.md",
     DOCS / "reports" / "PHASE_5B_3_REPORT.md",
+    DOCS / "reports" / "PHASE_5B_4_REPORT.md",
 )
 #: Written before the requirement and preserved unchanged (mentor: "preserve historical reports").
 HISTORICAL = (
@@ -118,7 +119,7 @@ class TestDocumentation(unittest.TestCase):
     def test_work_log_from_phase_5b3_onward(self):
         text = (DOCS / "WORK_LOG.md").read_text()
         self.assertIn("5B-3", text)
-        self.assertEqual(ev.undisclosed_sections(text, lambda h: "5B-3" in h or h == "## Current status"), [])
+        self.assertEqual(ev.undisclosed_sections(text, lambda h: "5B-3" in h or "5B-4" in h or h == "## Current status"), [])
 
     def test_documents_state_the_requirement(self):
         for path in (PROJECT_ROOT / "README.md", DOCS / "PROJECT_CONTEXT.md", DOCS / "TECHNICAL_DOCUMENTATION.md",

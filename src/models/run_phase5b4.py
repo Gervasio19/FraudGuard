@@ -22,6 +22,11 @@ calibrator of the selected pair differing from the 5B-3 record.
 Test rows are removed by ``Time`` alone before any label is read; the test
 partition is never fitted, scored or evaluated here.
 
+Part B is the W1 -> W2 decision replay (protocol step 8, Section 10;
+:mod:`src.models.phase5b4_replay`), written under the separate key
+``temporal_transfer_diagnostic``. It is a diagnostic: it reads the recorded
+champion only to report agreement and can never change it.
+
 Usage, from the repository root::
 
     python -m src.models.run_phase5b4 [--output reports/phase5b4_results.json]
@@ -30,6 +35,7 @@ Usage, from the repository root::
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import platform
 import sys
@@ -53,8 +59,9 @@ from src.evaluation.evidence_labels import (
 )
 from src.models import phase5_grid as grid
 from src.models import phase5b2_experiments as px
+from src.models import phase5b4_replay as rp
 from src.models.phase4_continuity import score_diagnostics
-from src.models.phase5_settings import pre_registered_configuration
+from src.models.phase5_settings import OTHER_BOOTSTRAP_SEED, WINDOW_1_END_TIME, pre_registered_configuration
 from src.models.run_phase5b2_grid import compute_grid
 from src.reproducibility.dataset import verify_dataset
 from src.reproducibility.manifest import (
@@ -75,6 +82,11 @@ WEAKLY_IDENTIFIED_SLA_HOURS = (4,)
 EVIDENCE_SECTIONS = ("data", "test_isolation", "score_cache_verification", "champion_record",
                      "calibrators", "step5_scenario_inputs", "step5_time_based_queue",
                      "step5_bucketed_top_k", "step5_recall_gap_vs_fixed_k", "step5_per_r_thresholds")
+
+
+REPLAY_KEY = "temporal_transfer_diagnostic"
+REPLAY_HEADING = "temporal-transfer diagnostic (does not affect the champion)"
+REPLAY_REPLICATES = 2_000
 
 
 class HardStop(RuntimeError):
@@ -335,6 +347,229 @@ def run_part_a(run: dict, config: DatasetConfig, recorded_grid: dict, phase5b3: 
     return sections, {"context": context, "timings": timings}
 
 
+# ---------------------------------------------------------------------------
+# Part B: W1 -> W2 decision replay (protocol step 8; a diagnostic only)
+# ---------------------------------------------------------------------------
+
+def build_windows(run: dict, config: DatasetConfig,
+                  expected_w1_end: int | None = WINDOW_1_END_TIME) -> tuple[rp.Window, rp.Window]:
+    """W1 / W2 from the unchanged ``split_two_time_windows``; the boundary must be the frozen 142,280.
+
+    ``expected_w1_end=None`` skips the boundary check (synthetic tests only).
+    """
+    validation = run["validation"]
+    split = split_two_time_windows(validation[config.time_column])
+    labels = split.labels.astype(str).to_numpy()
+    times = validation[config.time_column].to_numpy()
+    if expected_w1_end is not None and split.window_1_end_time != expected_w1_end:
+        raise HardStop(f"W1 ends at {split.window_1_end_time}, not at the frozen {expected_w1_end}.")
+    y = (validation[config.target_column] == config.positive_label).to_numpy()
+    windows = []
+    for name, start, end in (("window_1", int(times.min()), int(split.window_1_end_time)),
+                             ("window_2", int(split.window_2_start_time), int(times.max()))):
+        m = labels == name
+        windows.append(rp.Window(
+            name=name, positive=y[m], times=times[m], positions=validation.index.to_numpy()[m],
+            amounts=validation["Amount"].to_numpy()[m],
+            scores={cid: f["scores"]["validation"]["decision_function"][m] for cid, f in run["fitted"].items()},
+            start=start, end=end))
+    return windows[0], windows[1]
+
+
+def w2_label_flip_check(run, config, calibrators, configurations, r_grid, ks, n_replicates, expected_w1_end,
+                        frozen: dict) -> dict:
+    """Section 10.2 / 12.1: flipping every W2 label must leave every frozen W1 decision unchanged (hard stop)."""
+    validation = run["validation"].copy()
+    w2_rows = validation[config.time_column].to_numpy() > int(split_two_time_windows(
+        validation[config.time_column]).window_1_end_time)
+    target = config.target_column
+    flipped_labels = np.where(validation[target].to_numpy() == config.positive_label, 0, config.positive_label)
+    validation.loc[w2_rows, target] = flipped_labels[w2_rows]
+    w1_flipped, _ = build_windows({**run, "validation": validation}, config, expected_w1_end)
+    decisions = rp.w1_decisions(w1_flipped, configurations, calibrators, r_grid, ks)
+    champion = rp.replay_champion(w1_flipped, decisions, n_replicates, OTHER_BOOTSTRAP_SEED)
+    same = (_normalized(decisions) == _normalized(frozen["decisions"])
+            and _normalized(champion) == _normalized(frozen["replay_champion"]))
+    if not same:
+        raise HardStop("W2 label-flip test failed: a frozen W1 decision changed when W2 labels were flipped.")
+    return {"w2_rows_flipped": int(w2_rows.sum()), "frozen_w1_decisions_unchanged": True,
+            "replay_champion_unchanged": True}
+
+
+def run_replay(run: dict, config: DatasetConfig, calibrators: dict, champion: dict,
+               n_replicates: int = REPLAY_REPLICATES,
+               expected_w1_end: int | None = WINDOW_1_END_TIME) -> tuple[dict, dict]:
+    """The replay section (Section 10). It reads the recorded champion only to report agreement."""
+    operations = pre_registered_configuration()["operations"]
+    r_grid, ks = operations["review_cost_ratio_R"], operations["fixed_k_windows"]
+    capacities = operations["queue_capacity_per_hour"]
+    slas = [s for s in operations["sla_hours"] if s <= rp.REPLAY_SLA_HOURS_MAX]
+    configurations = [{k: f[k] for k in ("config_id", "family", "params")} for f in run["fitted"].values()]
+    timings: dict[str, float] = {}
+    clock = time.perf_counter()
+
+    def lap(name):
+        nonlocal clock
+        now = time.perf_counter()
+        timings[name], clock = now - clock, now
+
+    w1, w2 = build_windows(run, config, expected_w1_end)
+    decisions = rp.w1_decisions(w1, configurations, calibrators, r_grid, ks)
+    replay_champion = rp.replay_champion(w1, decisions, n_replicates, OTHER_BOOTSTRAP_SEED)
+    lap("w1_decisions_and_replay_champion")
+    flip_check = w2_label_flip_check(run, config, calibrators, configurations, r_grid, ks, n_replicates,
+                                     expected_w1_end, {"decisions": decisions, "replay_champion": replay_champion})
+    lap("w2_label_flip_check")
+    measured = rp.measure(decisions, w1, w2, configurations, r_grid)
+    lap("q1_q2_measurement")
+    q3 = {fam: rp.procedure_bootstrap(fam, configurations, w1, w2, calibrators, r_grid, ks, n_replicates,
+                                      OTHER_BOOTSTRAP_SEED) for fam in grid.FAMILIES}
+    lap("q3_procedure_bootstrap")
+    q3_blocks = {fam: rp.procedure_bootstrap(fam, configurations, w1, w2, calibrators, r_grid, ks, n_replicates,
+                                             OTHER_BOOTSTRAP_SEED, scheme="block_10min") for fam in grid.FAMILIES}
+    lap("q3_block_10min_sensitivity")
+    queue = {}
+    for fam in grid.FAMILIES:
+        cid = decisions[fam]["selected_config_id"]
+        queue[FAMILY_LABEL[fam]] = {"config_id": cid, "scenarios": [
+            rp.queue_with_ranges(w2, w2.scores[cid], c, s) for c in capacities for s in slas]}
+    oracle = qu.oracle_scores(w2.positive)
+    queue["oracle_labels_as_scores"] = {"scenarios": [
+        {"queue_capacity_per_hour": c, "sla_hours": s,
+         "point": qu.run_queue(oracle, w2.times, w2.positions, w2.positive, c, s, w2.start, w2.end, w2.amounts)}
+        for c in capacities for s in slas]}
+    lap("w2_queue_with_ranges")
+
+    per_family = {}
+    for fam in grid.FAMILIES:
+        label, d, m, b, bb10 = FAMILY_LABEL[fam], decisions[fam], measured[fam], q3[fam], q3_blocks[fam]
+        hyper = m["hyperparameters"]
+        cost_rows = []
+        for row, q3_row, q3b_row in zip(m["empirical_cost_thresholds"], b["by_R"], bb10["by_R"]):
+            cost_rows.append({
+                "R": row["R"],
+                "q1_w2": row["q1_w2"],
+                "q3_range_stratified_iid": {k: q3_row[k] for k in ("cost_per_hour", "cost_threshold_alerts",
+                                                                    "cost_threshold_precision",
+                                                                    "cost_threshold_recall")},
+                "q3_sensitivity_block_10min": {"cost_per_hour": q3b_row["cost_per_hour"]},
+                "w1_in_sample_optimistic": row["w1_in_sample"],
+                "retrospective_oracle_not_deployable": {
+                    **row["q2_retrospective_oracle_not_deployable"],
+                    "cost_regret_per_hour": row["cost_regret_per_hour"],
+                    "regret_materiality": rp.materiality(row["cost_regret_per_hour"], q3_row["cost_regret_per_hour"])},
+                "threshold_decision_function_frozen_on_w1": row["threshold_decision_function"],
+                "no_review_cost_per_hour_w2": row["no_review_cost_per_hour_w2"]})
+        bayes = m["bayes_thresholds"]
+        if isinstance(bayes, list):
+            bayes = [{**row, "q3_range_stratified_iid": {k: q3_row[k] for k in (
+                "bayes_cost_per_hour", "bayes_alerts", "bayes_precision", "bayes_recall") if k in q3_row}}
+                     for row, q3_row in zip(bayes, b["by_R"])]
+        k_rows = [{**row, "q3_range_stratified_iid": q3_k, "w1_ties_at_threshold": d_k["w1_ties_at_threshold"]}
+                  for row, q3_k, d_k in zip(m["k_equivalent_thresholds"], b["by_k"], d["k_equivalent_thresholds"])]
+        per_family[label] = {
+            "w1_selected_config_id": d["selected_config_id"],
+            "hyperparameters_and_ap": labelled(MODEL_GENERATED, {
+                "q1_average_precision_w2": hyper["q1_average_precision_w2"],
+                "q3_range_stratified_iid": b["ap"],
+                "q3_sensitivity_block_10min": bb10["ap"],
+                "w1_in_sample_average_precision_optimistic":
+                    m["ranking_w1_vs_w2"]["w1"]["average_precision_in_sample_optimistic"],
+                "retrospective_oracle_not_deployable": {
+                    **hyper["q2_retrospective_oracle_not_deployable"],
+                    "regret_q2_minus_q1": hyper["regret_q2_minus_q1"],
+                    "regret_materiality": rp.materiality(hyper["regret_q2_minus_q1"], b["ap_regret"])},
+                "w1_selection": d["selection"],
+                "q3_selection_frequency": b["selection_frequency"],
+                "q3_sensitivity_selection_frequency": bb10["selection_frequency"],
+                "w2_ap_grid_spread": hyper["w2_ap_grid_spread"],
+                "w1_average_precision_by_config": d["w1_average_precision_by_config"],
+                "w2_average_precision_by_config": hyper["w2_average_precision_by_config"]}),
+            "ranking_w1_vs_w2": labelled(MODEL_GENERATED, m["ranking_w1_vs_w2"]),
+            "k_equivalent_thresholds": labelled(MODEL_GENERATED, {
+                "rule": "t = score of the K-th ranked W1 row (Section 9.2 key, scaled K); on W2 alerts = score >= t; "
+                        "the realized W2 alert count may differ from K by design",
+                "rows": k_rows}),
+            "empirical_cost_thresholds": labelled(SIMULATED_OUTCOME, {
+                "rule": "owner decision D3 on W1: unique W1 scores + review none, score >= t, cost ties to the "
+                        "higher threshold; frozen and applied to W2",
+                "rows": cost_rows}),
+            "bayes_thresholds": labelled(SIMULATED_OUTCOME, {
+                "rule": "p* = 1/R on the selected configuration's T_cal calibrator (derived; uses no labels)",
+                "rows": bayes}),
+            "calibration_transfer": labelled(MODEL_GENERATED, {"summary": m["calibration_transfer"]}),
+            "q3_procedure_bootstrap_detail": labelled(SIMULATED_OUTCOME, {
+                "stratified_iid": {k: v for k, v in b.items()},
+                "block_10min_sensitivity": {k: v for k, v in bb10.items()}}),
+        }
+
+    rec_family = champion["champion"]
+    agreement = {
+        "full_validation_champion": {"family": rec_family, "config_id": champion["champion_config_id"],
+                                     "source": "champion_record (Phase 5B-3, step 7)"},
+        "replay_champion": {"family": replay_champion["replay_champion_family"],
+                            "config_id": replay_champion["replay_champion_config_id"]},
+        "same_family": replay_champion["replay_champion_family"] == rec_family,
+        "same_config": replay_champion["replay_champion_config_id"] == champion["champion_config_id"],
+        "w1_selected_pair_delta_ap_w2_hgb_minus_lr": (
+            measured[grid.HGB]["hyperparameters"]["q1_average_precision_w2"]
+            - measured[grid.LR]["hyperparameters"]["q1_average_precision_w2"]),
+        "note": "descriptive only; it never feeds back into the champion decision"}
+
+    replay = labelled(MODEL_GENERATED, {
+        "heading": REPLAY_HEADING,
+        "statements": [
+            "This replay checks the W1-trained decision procedure, NOT the full-validation champion: the champion "
+            "(LR-10) was selected with all validation rows, so only test can evaluate it independently.",
+            "The difference between W1 in-sample values and Q1 mixes selection optimism, the prevalence shift "
+            f"({w1.positive.mean():.3%} in W1 -> {w2.positive.mean():.3%} in W2) and genuine drift; one transfer "
+            "cannot separate them.",
+            f"Scope: W2 is {w2.hours:.2f} h within one afternoon; a good transfer shows stability over ~2.5 h, not "
+            "long-term robustness.",
+            "Q2 is a retrospective oracle chosen with W2 labels: not deployable and never a model's performance.",
+            "Regret is >= 0 by construction; it is called material only outside the 95% band of per-replicate "
+            "regrets.",
+            "Nothing here was refitted: the 28 cached score vectors and the 28 T_cal calibrators are reused."],
+        "owner_decisions": {
+            "D2": "documented interpretation of Section 10.3 (not a design change): Q3 separately per family; "
+                  "B = 2,000 stratified i.i.d. resamples of W1 and W2 independently, fresh default_rng(0) per "
+                  "analysis; hyperparameters and thresholds re-selected on each W1 resample and measured on the W2 "
+                  "resample; replay champion computed once outside Q3 (B = 2,000); queue on W2 = point estimates "
+                  "with leave-one-15-min-block-out and leave-one-burst-out ranges (burst = frauds with gaps <= "
+                  "300 s); 10-min block sensitivity (16 units) for AP and cost only",
+            "D3": "empirical cost thresholds: unique scores + review none, inclusive >=, cost ties to the higher "
+                  "threshold (also used in part A)"},
+        "q3_rng_note": "both families' analyses start from default_rng(0) and the windows have equal sizes across "
+                       "families, so they draw identical resamples (paired); no cross-analysis independence is "
+                       "claimed (Addendum C3)",
+        "windows": {w.name: {"time": [w.start, w.end], "hours": w.hours, "n_rows": int(len(w.positive)),
+                             "n_positive": int(w.positive.sum()), "prevalence": float(w.positive.mean())}
+                    for w in (w1, w2)},
+        "safeguards": {"w2_label_flip": flip_check},
+        "frozen_w1_decisions": labelled(SIMULATED_OUTCOME, {
+            "note": "every decision below was made on W1 arrays only and frozen before W2 was read; the "
+                    "R-dependent thresholds use assumed R [H]",
+            "review_cost_ratio_R": [float(r) for r in r_grid],
+            "by_family": {FAMILY_LABEL[f]: decisions[f] for f in grid.FAMILIES}}),
+        "replay_champion": replay_champion,
+        "champion_agreement": agreement,
+        "by_family": per_family,
+        "queue_w2": labelled(SIMULATED_OUTCOME, {
+            "scope": "W2 only, SLA <= 2 h (4 h excluded: never binding in a 2.5-hour window); capacities and SLAs "
+                     "are assumed [H]; ranges are leave-one-out ranges, not confidence intervals; period fixed "
+                     "when rows are left out",
+            "queue_capacity_per_hour": capacities, "sla_hours": slas, "by_model": queue}),
+    })
+    return replay, timings
+
+
+def assemble_results(sections: dict, replay: dict) -> dict:
+    """Champion and replay sit under separate keys; the champion block is copied from part A unchanged."""
+    out = dict(sections)
+    out[REPLAY_KEY] = replay
+    return out
+
+
 def make_figures(sections: dict, figures_dir: Path) -> list[dict]:
     from src.visualization.phase5b4_figures import cost_per_hour_figure, queue_recall_figure
     import matplotlib.pyplot as plt
@@ -383,22 +618,33 @@ def run(config: DatasetConfig = CREDITCARD, figures_dir: Path | None = FIGURES_D
     recorded_grid = json.loads(GRID_RESULTS.read_text())
     phase5b3 = json.loads(PHASE5B3_RESULTS.read_text())
     sections, extra = run_part_a(grid_run, config, recorded_grid, phase5b3)
-    require_disclosed(sections, EVIDENCE_SECTIONS)
-    figures = make_figures(sections, figures_dir) if figures_dir is not None else []
+    champion_before = copy.deepcopy(sections["champion_record"])
+    replay, replay_timings = run_replay(grid_run, config, extra["context"]["calibrators"], sections["champion_record"])
+    results = assemble_results(sections, replay)
+    if results["champion_record"] != champion_before or champion_record(phase5b3) != {
+            k: v for k, v in champion_before.items() if k != "evidence_class"}:
+        raise HardStop("Champion isolation failed: the recorded champion changed during the replay.")
+    require_disclosed(results, EVIDENCE_SECTIONS + (REPLAY_KEY,))
+    figures = make_figures(results, figures_dir) if figures_dir is not None else []
     return {
-        "phase": "5B-4 part A: completion of protocol step 5 on full validation (deferred in 5B-3, D3)",
+        "phase": "5B-4: completion of protocol step 5 on full validation (part A, deferred in 5B-3, D3) and the "
+                 "W1 -> W2 decision replay of step 8 (part B)",
         "result_type": "development (validation); no test evaluation; champion unchanged",
         "scope": {"champion": "quoted read-only from Phase 5B-3; no 5B-4 output can change it",
-                  "decisions": "owner decision D3 (2026-12-01): empirical cost thresholds = unique scores + review "
-                               "none, inclusive >=, cost ties to the higher threshold"},
+                  "replay": f"key '{REPLAY_KEY}': {REPLAY_HEADING}",
+                  "decisions": {
+                      "D2": "Q3 separately per family (documented interpretation of Section 10.3; owner, 2026-12-01)",
+                      "D3": "empirical cost thresholds = unique scores + review none, inclusive >=, cost ties to "
+                            "the higher threshold (owner, 2026-12-01)"},
+                  "not_started": "5B-5 (freeze manifest, test evaluation) and 5C"},
         "evidence_classes": {
             "observed_dataset": "read from the dataset", "model_generated": "computed from fitted models and data",
             "assumed_scenario_input": "assumed operational parameter (hypothetical)",
             "simulated_outcome": "computed from model results and assumed inputs (hypothetical)"},
         "provenance": provenance(dataset),
-        **sections,
+        **results,
         "figures": figures,
-        RUNTIME_KEY: {"grid_recompute": grid_seconds, **extra["timings"]},
+        RUNTIME_KEY: {"grid_recompute": grid_seconds, **extra["timings"], **replay_timings},
     }
 
 

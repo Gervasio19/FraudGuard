@@ -3,7 +3,13 @@
 ## Verified repository facts
 
 - FraudGuard is an educational credit-card fraud detection project.
-- Current project phase: **Phase 5B-3: calibration, criteria E1 and E2, and the champion decision (protocol Section 4.2 steps 4, 6, 7 and the fixed-K part of step 5): COMPLETED — MENTOR APPROVED (2026-11-22).**
+- Current project phase: **Phase 5B-4: completion of protocol step 5 (time-based queue, bucketed top-k, per-R thresholds) and the W1 → W2 decision replay (step 8): IMPLEMENTED AND VERIFIED — AWAITING MENTOR REVIEW (2026-12-01).** Committed locally in two commits (see `git log`); not pushed.
+  - Development results on validation only; no test row was fitted, scored or used. **The champion is unchanged: LR-10**, quoted read-only from Phase 5B-3; no 5B-4 output can change it.
+  - Part A (all capacities, SLAs and R are hypothetical [H]): LR-10 and HGB-14 are within one fraud of each other in every queue scenario; the time constraint costs 3–6 frauds only at c = 10 reviews/hour. Bayes (p\* = 1/R) and empirical cost thresholds are recorded per R as inputs to the later freeze manifest.
+  - Part B, the temporal-transfer diagnostic (does not affect the champion): W1 selects LR-12 and HGB-14; Q1 AP on W2 0.892 [Q3 0.798–0.969] and 0.916 [0.812–0.976]; no AP or cost regret is material; the replay champion is LR (same family as LR-10, different configuration). It checks the W1-trained procedure, not the full-validation champion.
+  - Owner decisions D2 (Q3 per family; a documented interpretation of protocol Section 10.3) and D3 (empirical cost-threshold rule) are recorded below under "Phase 5B-4 decisions".
+  - Report: `docs/reports/PHASE_5B_4_REPORT.md`; results: `reports/phase5b4_results.json`; figures: `reports/figures/phase5b4_*.png`.
+- *Previous phase:* **Phase 5B-3: calibration, criteria E1 and E2, and the champion decision (protocol Section 4.2 steps 4, 6, 7 and the fixed-K part of step 5): COMPLETED — MENTOR APPROVED (2026-11-22).**
   - Mentor review completed and **approved on 2026-11-22**, based on the technical completion report. No unresolved technical blocker was identified. LR-10 remains the champion. No further Phase 5B-3 implementation work is required.
   - Technical completion: implementation done; 421/421 tests pass; a repeat run reproduced the results file exactly (except wall-clock runtimes) and the figures byte for byte; committed in `7b1b12f` ("Complete 5B-3 calibration and champion selection", 2026-11-15) and pushed to `main`.
   - Documentation closure recorded in `5cb25ba` ("docs: close Phase 5B-3 technical completion").
@@ -152,6 +158,14 @@ Phase 4b results are recorded in `docs/WORK_LOG.md` and `reports/phase4b_baselin
 
 The existing rules still apply: the test partition stays untouched until final evaluation, and the test-partition scope (below) must be acknowledged before it is used. The Phase 1–4 results above are unchanged.
 
+## Phase 5B-4 decisions (project owner, 2026-12-01)
+
+Approved with the Phase 5B-4 scope. All capacity, SLA and R values they refer to are hypothetical [H].
+
+- **D2 — Q3 separately per family** (a documented interpretation of protocol Section 10.3, not a design change): B = 2,000 stratified i.i.d. resamples of W1 and W2, drawn independently, with a fresh `default_rng(0)` per analysis; in each replicate the family's hyperparameters and thresholds are re-selected on the W1 resample and measured on the W2 resample. The replay champion is computed once, outside Q3 (B = 2,000). Q3 covers AP, cost per hour per R and threshold precision / recall / alerts. Queue metrics on W2: point estimates with leave-one-15-min-block-out and leave-one-burst-out ranges (burst = consecutive frauds with gaps ≤ 300 s). A 10-min block version (16 units per window) is a sensitivity for AP and cost only.
+- **D3 — empirical cost-minimizing threshold:** candidates are every unique score on the selection rows plus "review none"; inclusive `score >= t`; cost ties go to the higher threshold (fewer alerts). Used in part A (validation) and in the replay (W1).
+- **Replay rules (scope):** windows from the unchanged `split_two_time_windows`; no refitting (28 cached score vectors, 28 `T_cal` calibrators); every decision on W1 only; replay outputs under the separate key `temporal_transfer_diagnostic`; W2 label-flip and champion-isolation checks are hard stops.
+
 ## Mandatory hypothetical-scenario disclosure (project-wide, mentor decision 2026-11-14)
 
 Every business or operational scenario in this project uses **assumed** parameters. No real investigation cost, financial loss or operational capacity has been provided. Every artifact therefore separates four evidence classes:
@@ -193,6 +207,8 @@ The Phase 5 methodology and design briefing is complete, and its decisions are r
 - `T_fit` 159,491 rows / 356 frauds and `T_cal` 39,873 / 28, exactly as in protocol Section 3.1; no timestamp spans both.
 - E2: 1,984 of 2,000 splits usable, so E2 is estimable under the pre-registered rule. No E2 statistic has been computed.
 - Continuity, validation AP: 0.8397 historical (`predict_proba`, full train, quoted); 0.8536 Phase 5 primary (`decision_function`, `T_fit`); 0.8536 diagnostic (`predict_proba`, same fit).
+
+**Next task (2026-12-01, after Phase 5B-4):** mentor review of Phase 5B-4 (report `docs/reports/PHASE_5B_4_REPORT.md`), including the conventions fixed in 5B-4 that were not pre-registered (report Section 10). Then, only on separate approval, Phase 5B-5: the freeze manifest (step 9), mentor approval with the test-scope acknowledgment (step 10) and the final test evaluation (step 11). The test partition stays untouched until then. *Superseded:* the next-task paragraph below (Phase 5B-4 requirements discussion; done and approved 2026-12-01).
 
 **Next task (2026-11-22, after the Phase 5B-3 approval):** requirements discussion for Phase 5B-4, the W1 → W2 temporal replay (protocol step 8). It starts only on separate approval. *Superseded:* "formal mentor approval of Phase 5B-3 (technically completed; approval gate only). Then, only on separate approval, Phase 5B-4 (W1 → W2 temporal replay, protocol step 8)." *Earlier wording (2026-11-14):* mentor review of Phase 5B-3. Then, only on approval, the deferred part of step 5 (time-based queue and per-scenario thresholds, all hypothetical scenarios), the W1 → W2 replay (step 8) and the freeze manifest (step 9). The test partition stays untouched until final evaluation. *Superseded:* "mentor review of Phase 5B-2 part II (the grid and the recorded step-3 candidates LR-10 and HGB-14). Then, only on approval, step 4 (sigmoid calibration on `T_cal`)." (Phase 5B-2 is committed in `e4f60ee`; step 4 is done.) *Superseded:* "mentor review of Phase 5B-2, including the logged `log1p(Amount)` deviation" (approved; step 2 done). *(Earlier text: mentor review of Phase 5B-1.)* Then, only on approval, protocol Section 4.2 step 2 (fit the 28 configurations on `T_fit`, score `T_cal` and validation once each). The test partition stays untouched until final evaluation. Do not write the final report until the project is complete.
 
