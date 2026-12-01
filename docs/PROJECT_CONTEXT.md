@@ -3,7 +3,8 @@
 ## Verified repository facts
 
 - FraudGuard is an educational credit-card fraud detection project.
-- Current project phase: **Phase 5B-4: completion of protocol step 5 (time-based queue, bucketed top-k, per-R thresholds) and the W1 → W2 decision replay (step 8): COMPLETED — MENTOR APPROVED (2026-12-01).** Implementation in `90cbe1a` (part A) and `14a5905` (part B, report, docs); technical closure in `c69d89e`; **461/461 tests** pass; reproducibility verified.
+- Current project phase: **Phase 5B-5a + 5B-5b (guarded test runner, freeze-manifest schema 2, frozen manifest; protocol step 9): TECHNICALLY COMPLETED — MENTOR REVIEW PENDING (2026-12-01).** Code in `ca103cf`; frozen manifest `reports/phase5_freeze_manifest.json` (code commit `ca103cf`, acknowledgment fields empty per D2). 515/515 tests. No test row has been scored or labelled. The test plan (decisions D1–D12, including the D11 headline and the D12 failed-run rule) is frozen in the manifest.
+- *Previous project phase:* **Phase 5B-4: completion of protocol step 5 (time-based queue, bucketed top-k, per-R thresholds) and the W1 → W2 decision replay (step 8): COMPLETED — MENTOR APPROVED (2026-12-01).** Implementation in `90cbe1a` (part A) and `14a5905` (part B, report, docs); technical closure in `c69d89e`; **461/461 tests** pass; reproducibility verified.
   - *Superseded (2026-12-01, on mentor approval):* "TECHNICALLY COMPLETED — MENTOR REVIEW PENDING … Formal mentor approval is pending and not claimed."
   - Mentor role: from 2026-12-01 held by Claude (claude.ai project chat), handed over from ChatGPT by the project owner (WORK_LOG).
   - The four conventions not pre-registered in the protocol are **approved** (report Section 10): matched-budget K = queue slots; partial-bucket proration; the leave-one-out definitions; the per-replicate regret definition. *(Superseded: pending mentor review.)*
@@ -211,6 +212,8 @@ The Phase 5 methodology and design briefing is complete, and its decisions are r
 - `T_fit` 159,491 rows / 356 frauds and `T_cal` 39,873 / 28, exactly as in protocol Section 3.1; no timestamp spans both.
 - E2: 1,984 of 2,000 splits usable, so E2 is estimable under the pre-registered rule. No E2 statistic has been computed.
 - Continuity, validation AP: 0.8397 historical (`predict_proba`, full train, quoted); 0.8536 Phase 5 primary (`decision_function`, `T_fit`); 0.8536 diagnostic (`predict_proba`, same fit).
+
+**Next task (2026-12-01, after Phase 5B-5a + 5B-5b):** mentor review of the runner and the frozen manifest. Then, on a separate prompt: the step-10 commit (acknowledgment and approval fields only, D2) and Phase 5B-5c (one guarded test run, then the report). *Superseded:* the next-task paragraph below (5B-5 requirements discussion; plan approved 2026-12-01).
 
 **Next task (2026-12-01, after the Phase 5B-4 approval):** the Phase 5B-5 requirements discussion: the freeze manifest (protocol step 9), mentor approval with the test-scope acknowledgment (step 10) and the final test evaluation (step 11). No manifest, code or test-data access until it is approved. The test partition stays untouched until step 11. *Superseded:* the next-task paragraph below (mentor review of Phase 5B-4; approved 2026-12-01).
 

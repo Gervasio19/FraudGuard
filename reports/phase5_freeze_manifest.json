@@ -1,0 +1,818 @@
+{
+  "manifest_type": "fraudguard_phase5_freeze_manifest",
+  "schema_version": 2,
+  "status": "frozen",
+  "notes": [
+    "FROZEN at protocol Section 4.2 step 9 (Phase 5B-5). No test row has been scored or labelled.",
+    "Decisions are copied from the pinned development files and cross-checked (src/models/phase5b5_freeze.py).",
+    "This manifest never stores metric values or predictions; it holds decisions and points to result files pinned by SHA-256.",
+    "Only the acknowledgment and approval fields may change after the freeze commit, in the separate step-10 commit (decision D2). The guarded runner refuses any other difference.",
+    "provenance.git_commit is the code commit containing the guarded runner; the manifest is committed after it. Paths are repository-relative."
+  ],
+  "protocol": {
+    "document": "docs/phase_5a_experimental_protocol.md",
+    "revision": 4,
+    "clarification_addendum": "Addendum C (Phase 5B-0)"
+  },
+  "provenance": {
+    "git_commit": "ca103cffe5a476a6c0ea5463feda1d52d8481abd",
+    "git_dirty": false,
+    "created_at_utc": "2026-12-01T14:24:49Z",
+    "frozen_at_utc": "2026-12-01T14:24:49Z",
+    "approved_by": null,
+    "approval_date": null
+  },
+  "environment": {
+    "python": "3.13.6",
+    "packages": {
+      "numpy": "2.3.2",
+      "pandas": "2.3.1",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.5",
+      "seaborn": "0.13.2",
+      "joblib": "1.6.0",
+      "threadpoolctl": "3.7.0"
+    }
+  },
+  "dataset": {
+    "path": "data/raw/creditcard.csv",
+    "expected_sha256": "76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89",
+    "observed_sha256": "76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89"
+  },
+  "pre_registered_configuration": {
+    "seeds": {
+      "model_random_state": 42,
+      "e2_split_seed": 42,
+      "tcal_bootstrap_seed": 42,
+      "conditional_bootstrap_seed": 0,
+      "other_bootstrap_seed": 0,
+      "generator": "numpy.random.default_rng",
+      "generator_handling": "fresh generator per analysis: reproducible independent of execution order; streams from the same seed are not statistically independent; replicates are paired between models within an analysis"
+    },
+    "splits": {
+      "chronological": {
+        "train_time": [
+          0,
+          132928
+        ],
+        "validation_time": [
+          132929,
+          151328
+        ],
+        "test_time_start": 151329,
+        "source": "src/data/split.py (Phase 4a, unchanged)"
+      },
+      "train_subpartitions": {
+        "t_fit_time": [
+          0,
+          112553
+        ],
+        "t_cal_time": [
+          112555,
+          132928
+        ],
+        "calibration_holdout_option": "C-A",
+        "sensitivity_holdouts_time_start": {
+          "C-B_10pct": 124075,
+          "C-B_15pct": 119715
+        }
+      },
+      "validation_windows": {
+        "window_1_time": [
+          132929,
+          142280
+        ],
+        "window_2_time": [
+          142281,
+          151328
+        ],
+        "source": "src/data/temporal_windows.py (Phase 4c, unchanged)"
+      }
+    },
+    "features": {
+      "model_features": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V6",
+        "V7",
+        "V8",
+        "V9",
+        "V10",
+        "V11",
+        "V12",
+        "V13",
+        "V14",
+        "V15",
+        "V16",
+        "V17",
+        "V18",
+        "V19",
+        "V20",
+        "V21",
+        "V22",
+        "V23",
+        "V24",
+        "V25",
+        "V26",
+        "V27",
+        "V28",
+        "Amount"
+      ],
+      "excluded_from_features": [
+        "Time"
+      ],
+      "target": "Class"
+    },
+    "models": {
+      "logistic_regression": {
+        "grid": {
+          "C": [
+            0.0001,
+            0.001,
+            0.01,
+            0.1,
+            1.0,
+            10.0
+          ],
+          "class_weight": [
+            null,
+            "balanced"
+          ]
+        },
+        "fixed": {
+          "penalty": "l2",
+          "solver": "lbfgs",
+          "max_iter": 1000,
+          "max_iter_on_convergence_warning": 5000,
+          "random_state": 42,
+          "preprocessing": "StandardScaler fitted on T_fit inside the Pipeline"
+        },
+        "n_configurations": 12
+      },
+      "hist_gradient_boosting": {
+        "grid": {
+          "learning_rate": [
+            0.05,
+            0.1
+          ],
+          "max_leaf_nodes": [
+            15,
+            31
+          ],
+          "min_samples_leaf": [
+            20,
+            200
+          ],
+          "class_weight": [
+            null,
+            "balanced"
+          ]
+        },
+        "fixed": {
+          "max_iter": 300,
+          "early_stopping": false,
+          "l2_regularization": 1.0,
+          "max_bins": 255,
+          "random_state": 42,
+          "preprocessing": "none (no scaler)"
+        },
+        "n_configurations": 16
+      },
+      "reference": {
+        "estimator": "DummyClassifier",
+        "strategy": "prior",
+        "role": "reported only"
+      },
+      "selection": {
+        "objective": "max validation average precision on uncalibrated ranking scores",
+        "tie_tolerance": 1e-12,
+        "tie_break": "simpler model first (protocol Section 5.4)"
+      }
+    },
+    "ranking_score": {
+      "method": "decision_function",
+      "dtype": "float64",
+      "positive_class": 1,
+      "tie_break_key": [
+        "score descending",
+        "Time ascending",
+        "file row position ascending"
+      ],
+      "equality": "exact float64 comparison, no tolerance"
+    },
+    "calibration": {
+      "method": "sigmoid (Platt)",
+      "holdout": "T_cal (C-A)",
+      "input": "decision_function",
+      "protocol_logit": "z = A * s + B; calibrated p = expit(z)",
+      "sklearn_mapping": "A = -a_, B = -b_ (sklearn: p = expit(-(a_ * s + b_)))",
+      "technical_failure": [
+        "fit error, non-convergence or non-finite parameters",
+        "slope A <= 0",
+        "SD of calibrated logits on T_cal < 1e-8 (population SD, ddof=0)"
+      ],
+      "constant_logit_sd": 1e-08,
+      "safe_alternative": "uncalibrated scores for the affected model only",
+      "status_per_model": "independent for LR and HGB",
+      "sensitivities": [
+        "isotonic",
+        "C-B 10%",
+        "C-B 15%"
+      ],
+      "c_f": "retrospective sensitivity only, on explicit request; never a fallback",
+      "amount_tercile_calibration": "not required in Phase 5B (Addendum C, item C2)",
+      "reliability_bins": {
+        "edges": [
+          0.0,
+          1e-06,
+          1e-05,
+          0.0001,
+          0.001,
+          0.01,
+          0.1,
+          1.0
+        ],
+        "rule": "[e_k, e_k+1) for every bin except the last, which is closed: [0.1, 1.0]",
+        "covers": "[0, 1]; every probability falls in exactly one bin",
+        "source": "protocol Section 6.5 decade edges; lower-tail bin [0, 1e-6) added by Addendum C, item C8"
+      },
+      "bootstrap_min_valid_share": 0.9,
+      "tcal_bootstrap": {
+        "scheme": "CBB",
+        "block_minutes": 15,
+        "n_replicates": 2000
+      }
+    },
+    "uncertainty": {
+      "conditional_bootstrap": {
+        "primary_scheme": "circular block bootstrap (CBB)",
+        "sensitivity_schemes": [
+          "moving block (MBB)",
+          "stationary"
+        ],
+        "block_minutes_reported": [
+          5,
+          10,
+          15,
+          30
+        ],
+        "e1_envelope_block_minutes": [
+          10,
+          15,
+          30
+        ],
+        "n_replicates_primary": 5000,
+        "n_replicates_sensitivity": 2000,
+        "interval": "percentile 95%"
+      },
+      "e2_heldout_splits": {
+        "block_seconds": 900,
+        "n_blocks": 21,
+        "n_selection_blocks": 10,
+        "buffer_seconds": 300,
+        "n_splits_attempted": 2000,
+        "min_heldout_frauds": 10,
+        "min_usable_splits": 1000,
+        "stability_threshold": 0.9
+      }
+    },
+    "operations": {
+      "fixed_k": [
+        25,
+        50,
+        100,
+        250,
+        500
+      ],
+      "fixed_k_windows": [
+        13,
+        25,
+        50,
+        125,
+        250
+      ],
+      "queue_capacity_per_hour": [
+        5,
+        10,
+        20,
+        50
+      ],
+      "sla_hours": [
+        1,
+        2,
+        4
+      ],
+      "review_cost_ratio_R": [
+        5,
+        10,
+        20,
+        50,
+        100,
+        200,
+        500
+      ],
+      "amount_aware_cost_accounting": {
+        "c_r": [
+          1,
+          5,
+          10
+        ],
+        "alpha": [
+          0,
+          20
+        ],
+        "lambda": 1
+      },
+      "amount_aware_decision_policy": "excluded (decision #9)",
+      "review_minutes": [
+        5,
+        10,
+        15
+      ]
+    },
+    "reporting": {
+      "phase4_continuity_comparison": {
+        "source": "mentor review of Phase 5B-0 (2026-11-11); protocol Section 4.4, Addendum C5",
+        "columns": [
+          {
+            "label": "Phase 4 historical",
+            "model": "LogisticRegression C=1.0, class_weight=balanced, fitted on full train",
+            "score_representation": "predict_proba",
+            "source": "reports/phase4b_baseline_results.json (quoted, never recomputed)",
+            "role": "historical reference"
+          },
+          {
+            "label": "Phase 5 primary",
+            "model": "LogisticRegression C=1.0, class_weight=balanced, fitted on T_fit",
+            "score_representation": "decision_function",
+            "role": "primary"
+          },
+          {
+            "label": "Phase 5 diagnostic",
+            "model": "the same Phase 5 T_fit fit as the primary column",
+            "score_representation": "predict_proba",
+            "role": "diagnostic only; never used for model selection or primary evaluation"
+          }
+        ]
+      }
+    },
+    "champion_rule": {
+      "default": "logistic_regression",
+      "promote_hist_gradient_boosting_only_if": [
+        "E1 passes",
+        "E2 passes"
+      ],
+      "e2_not_estimable": "logistic_regression retained"
+    }
+  },
+  "validation_stage_decisions": {
+    "selected_configurations": {
+      "logistic_regression": {
+        "config_id": "LR-10",
+        "params": {
+          "C": 1.0,
+          "class_weight": "balanced"
+        },
+        "effective_params": {
+          "C": 1.0,
+          "class_weight": "balanced",
+          "solver": "lbfgs",
+          "penalty": "l2 (scikit-learn default)",
+          "max_iter": 1000,
+          "random_state": 42
+        }
+      },
+      "hist_gradient_boosting": {
+        "config_id": "HGB-14",
+        "params": {
+          "learning_rate": 0.1,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 20,
+          "class_weight": "balanced"
+        },
+        "effective_params": {
+          "learning_rate": 0.1,
+          "max_leaf_nodes": 31,
+          "min_samples_leaf": 20,
+          "class_weight": "balanced",
+          "max_iter": 300,
+          "early_stopping": false,
+          "l2_regularization": 1.0,
+          "max_bins": 255,
+          "random_state": 42
+        }
+      }
+    },
+    "calibration": {
+      "logistic_regression": {
+        "status": "calibrated",
+        "A": 0.5132272804046839,
+        "B": -7.3857373609663135
+      },
+      "hist_gradient_boosting": {
+        "status": "calibrated",
+        "A": 0.46148432160181574,
+        "B": -3.1654118180756443
+      }
+    },
+    "champion": "logistic_regression",
+    "champion_config_id": "LR-10",
+    "challenger_config_id": "HGB-14",
+    "reliability_k_derived_edges": {
+      "validation": {
+        "logistic_regression": [
+          {
+            "k": 25,
+            "score_at_k": 19.12690796681026
+          },
+          {
+            "k": 50,
+            "score_at_k": 10.427297082288971
+          },
+          {
+            "k": 100,
+            "score_at_k": 4.22654312419777
+          },
+          {
+            "k": 250,
+            "score_at_k": 2.2561118743495796
+          },
+          {
+            "k": 500,
+            "score_at_k": 1.458359719735554
+          }
+        ],
+        "hist_gradient_boosting": [
+          {
+            "k": 25,
+            "score_at_k": 10.25793154449998
+          },
+          {
+            "k": 50,
+            "score_at_k": 1.81850731456533
+          },
+          {
+            "k": 100,
+            "score_at_k": -3.847051236932108
+          },
+          {
+            "k": 250,
+            "score_at_k": -6.19856404185247
+          },
+          {
+            "k": 500,
+            "score_at_k": -7.432691039954093
+          }
+        ]
+      },
+      "test": "computed inside the guarded run from test scores alone (label-free stage, decision D3), written to disk and hashed before the test labels are joined; never stored here"
+    },
+    "empirical_thresholds_per_cost_ratio": {
+      "logistic_regression": [
+        {
+          "R": 5.0,
+          "threshold_decision_function": 10.553163408562325,
+          "review_none": false
+        },
+        {
+          "R": 10.0,
+          "threshold_decision_function": 4.745423680843034,
+          "review_none": false
+        },
+        {
+          "R": 20.0,
+          "threshold_decision_function": 4.745423680843034,
+          "review_none": false
+        },
+        {
+          "R": 50.0,
+          "threshold_decision_function": 3.66642966139437,
+          "review_none": false
+        },
+        {
+          "R": 100.0,
+          "threshold_decision_function": 2.8650978246449026,
+          "review_none": false
+        },
+        {
+          "R": 200.0,
+          "threshold_decision_function": 2.8650978246449026,
+          "review_none": false
+        },
+        {
+          "R": 500.0,
+          "threshold_decision_function": 1.692288976084844,
+          "review_none": false
+        }
+      ],
+      "hist_gradient_boosting": [
+        {
+          "R": 5.0,
+          "threshold_decision_function": 1.2582938601300853,
+          "review_none": false
+        },
+        {
+          "R": 10.0,
+          "threshold_decision_function": 1.2582938601300853,
+          "review_none": false
+        },
+        {
+          "R": 20.0,
+          "threshold_decision_function": -4.293754631617178,
+          "review_none": false
+        },
+        {
+          "R": 50.0,
+          "threshold_decision_function": -4.293754631617178,
+          "review_none": false
+        },
+        {
+          "R": 100.0,
+          "threshold_decision_function": -4.293754631617178,
+          "review_none": false
+        },
+        {
+          "R": 200.0,
+          "threshold_decision_function": -6.27070097452064,
+          "review_none": false
+        },
+        {
+          "R": 500.0,
+          "threshold_decision_function": -6.27070097452064,
+          "review_none": false
+        }
+      ]
+    },
+    "bayes_thresholds_per_cost_ratio": {
+      "logistic_regression": [
+        {
+          "R": 5.0,
+          "probability_threshold": 0.2,
+          "calibrated_logit_threshold": -1.3862943611198906
+        },
+        {
+          "R": 10.0,
+          "probability_threshold": 0.1,
+          "calibrated_logit_threshold": -2.197224577336219
+        },
+        {
+          "R": 20.0,
+          "probability_threshold": 0.05,
+          "calibrated_logit_threshold": -2.9444389791664403
+        },
+        {
+          "R": 50.0,
+          "probability_threshold": 0.02,
+          "calibrated_logit_threshold": -3.8918202981106265
+        },
+        {
+          "R": 100.0,
+          "probability_threshold": 0.01,
+          "calibrated_logit_threshold": -4.59511985013459
+        },
+        {
+          "R": 200.0,
+          "probability_threshold": 0.005,
+          "calibrated_logit_threshold": -5.293304824724492
+        },
+        {
+          "R": 500.0,
+          "probability_threshold": 0.002,
+          "calibrated_logit_threshold": -6.212606095751518
+        }
+      ],
+      "hist_gradient_boosting": [
+        {
+          "R": 5.0,
+          "probability_threshold": 0.2,
+          "calibrated_logit_threshold": -1.3862943611198906
+        },
+        {
+          "R": 10.0,
+          "probability_threshold": 0.1,
+          "calibrated_logit_threshold": -2.197224577336219
+        },
+        {
+          "R": 20.0,
+          "probability_threshold": 0.05,
+          "calibrated_logit_threshold": -2.9444389791664403
+        },
+        {
+          "R": 50.0,
+          "probability_threshold": 0.02,
+          "calibrated_logit_threshold": -3.8918202981106265
+        },
+        {
+          "R": 100.0,
+          "probability_threshold": 0.01,
+          "calibrated_logit_threshold": -4.59511985013459
+        },
+        {
+          "R": 200.0,
+          "probability_threshold": 0.005,
+          "calibrated_logit_threshold": -5.293304824724492
+        },
+        {
+          "R": 500.0,
+          "probability_threshold": 0.002,
+          "calibrated_logit_threshold": -6.212606095751518
+        }
+      ]
+    },
+    "development_results_files": [
+      {
+        "path": "reports/phase5b2_grid_results.json",
+        "sha256": "0d952687fb9b7c66f2fe2ad197d26eecb7ee0fe61498ef07a5b9d4a3f822317d",
+        "role": "28-configuration grid; refit gate (D8): the selected pair's validation and T_cal score summaries"
+      },
+      {
+        "path": "reports/phase5b3_results.json",
+        "sha256": "c59f1a9cd89c661de5d5fa7a61631ed2b0480b98919c90d2a120e4ffdf7ddef0",
+        "role": "calibrators, validation K-derived edges, champion decision (step 7), validation O/E"
+      },
+      {
+        "path": "reports/phase5b4_results.json",
+        "sha256": "b7f0827b9d37c0b41e99de81bdd41b7fdaacf8b0ced1c271f9d415d6c6171da5",
+        "role": "frozen per-R thresholds (step 5) and validation alert rates for the drift check"
+      },
+      {
+        "path": "reports/phase5b1_results.json",
+        "sha256": "7c4fea889d7c7187847d9a3b1d337f7a1da919feeb30adce5b41cc6e901b7ae2",
+        "role": "context only (T_fit / T_cal partition, Phase 4 continuity); not read"
+      },
+      {
+        "path": "reports/phase5b2_results.json",
+        "sha256": "c47111bef0c19bd18aab93be51d7dabcedfcd8c09448771fe2ace449749d4ef2",
+        "role": "context only (experiments E0-E3); not read"
+      }
+    ]
+  },
+  "conventions": {
+    "source": "conventions fixed and approved in Phases 5B-3 and 5B-4; applied unchanged on test",
+    "phase5b3": {
+      "D5_calibration_evaluation_bootstrap": "CBB, 15-min blocks, B = 5,000; separate analysis from E1; fresh default_rng(0)",
+      "D7_bootstrap": "zero-fraud replicates dropped and counted; stationary bootstrap with geometric lengths of mean L, truncated at T",
+      "k_derived_edges": "score of the K-th ranked row under the Section 9.2 key; label-free",
+      "own_platt_fitter": "damped Newton (Lin, Lin and Weng 2007) on decision_function scores; A = -a_, B = -b_"
+    },
+    "phase5b4": {
+      "queue_event_ordering": "protocol Section 9.3 (R4-04): first slot t0 + delta; inclusive SLA boundary; expiry before selection; idle slots lost; expired vs censored at tau_last + delta; censored counted as not caught; drain as a sensitivity",
+      "D3_empirical_threshold": "candidates = unique scores + review none; alert iff score >= t; exact float64 cost comparison; cost ties to the higher threshold; decision_function scale",
+      "bayes_threshold": "calibrated logit z = A * s + B >= logit(1/R) (inclusive)",
+      "matched_budget_k": "K = the queue's number of review slots (validation recall-gap analysis only)",
+      "bucket_proration": "edges t0 + o + j*S, half-open, clipped; partial bucket gets floor(c * length / 3600)",
+      "peak_backlog": "max over slots of eligible unreviewed rows (and frauds) after expiry, before selection",
+      "p90_delay": "NumPy linear-interpolation 90th percentile of review time - arrival",
+      "leave_one_out": "leave-one-burst-out removes only the fraud rows of one burst (frauds with gaps <= 300 s); leave-one-15-min-block-out removes all rows of one block; the clock (period and slots) is kept in both",
+      "cost_per_hour": "divides by the nominal period duration"
+    },
+    "ranking": "decision_function; order = score descending, Time ascending, file position ascending; exact float64 equality, no tolerance (Addendum C5)"
+  },
+  "test_evaluation_plan": {
+    "decided": "owner + mentor review of the Phase 5B-5 plan, 2026-12-01 (D1-D10 as recommended; D11, D12 added)",
+    "frozen_pair": {
+      "champion": "LR-10",
+      "challenger": "HGB-14",
+      "reference": "DummyClassifier(strategy='prior') fitted on T_fit; reported only"
+    },
+    "test_partition": {
+      "time": [
+        151329,
+        172792
+      ],
+      "n_rows": 42721,
+      "n_frauds": 52,
+      "elapsed_hour_values": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "day": 2,
+      "source": "Phase 3 report Sections 3.4 and 7 [D]; the frauds were known when the split was designed",
+      "scope_statement": "The test partition represents hour values 18-23 (elapsed hour modulo 24, not clock time) of the second day of one approximately 48-hour dataset: Time 151,329-172,792, 42,721 transactions, 52 frauds, measured prevalence 0.1217%. Of those frauds, 18 fall in a single elapsed hour (hour 42). Any final test result describes model behaviour in that window at that prevalence. It does not describe night-time traffic, other days, or production performance. (Phase 3 report, Section 7.)",
+      "period_for_bootstrap_and_rates": "frozen partition bounds [151,329, 172,792]",
+      "queue_clock": "first and last test Time (5B-4 convention: the evaluated partition's own period)"
+    },
+    "procedure": [
+      "preconditions (refusal before any data read): frozen, valid, committed manifest; acknowledgment present; manifest diff since its freeze commit limited to acknowledgment fields (D2); clean tree; guarded code unchanged since the manifest's code commit; pinned development files match; run lock permits this attempt (D12)",
+      "NumPy 2.3.2 and dataset SHA-256 (hard stops)",
+      "split by Time alone; test labels are sealed before any model is fitted",
+      "refit LR-10 and HGB-14 on T_fit; refit gate D8 (hard stop, no test scoring on mismatch)",
+      "score the test features once (decision_function)",
+      "label-free stage (D3): score summaries, test K-derived edges, fixed-K reviewed sets, alert sets at the frozen thresholds, queue reviewed sets, CF1 drift; written to disk and hashed",
+      "lock marker 'labels_joined', then the labels are unsealed against the label-free hash",
+      "metrics; every alert set used is checked against its label-free hash"
+    ],
+    "headline": [
+      {
+        "id": "H1",
+        "quantity": "LR-10 (champion) test average precision",
+        "score": "uncalibrated decision_function",
+        "uncertainty": "circular block bootstrap (CBB), 15-min blocks, B = 5,000, percentile 95% interval"
+      },
+      {
+        "id": "H2",
+        "quantity": "LR-10 Precision@K and Recall@K at K = 50 and K = 100",
+        "with": "boundary-tie ranges [TP_min, TP_max] under the Section 9.2 key"
+      },
+      {
+        "id": "H3",
+        "quantity": "paired delta AP = AP(HGB-14) - AP(LR-10) on test",
+        "uncertainty": "CBB at 10, 15 and 30 min (the pre-registered envelope), B = 5,000 each",
+        "label": "confirmatory; it cannot change the champion",
+        "wording": "Confirmatory comparison on test; the champion decided at step 7 is unchanged (test never feeds back)."
+      }
+    ],
+    "secondary": "every other reported quantity is secondary or descriptive (D11)",
+    "metrics": {
+      "ranking": "AP (both models, dummy), ROC-AUC (context); paired delta AP: CBB 5/10/15/30 min (B = 5,000), MBB and stationary at the same lengths (B = 2,000), 15-min block jackknife, stratified i.i.d. continuity (B = 2,000)",
+      "fixed_k": "P@K, R@K, boundary-tie ranges, oracle ceiling, fraud value captured (with leave-largest-out), alerts per hour, FP per TP; analyst-hours under the assumed review minutes [H]",
+      "time_based_queue": "12 assumed (capacity, SLA) scenarios [H], oracle ceiling, drain sensitivity; leave-one-out ranges (D5); SLA 4 h flagged weakly identified (D10)",
+      "cost": "per assumed R [H] at the frozen empirical and Bayes thresholds: alerts, TP, cost per hour, no-review and oracle references; leave-one-out ranges (D5)",
+      "calibration": "C-A sigmoid only (D9): O/E with Garwood and CBB 15-min intervals, intercept and slope with profile-likelihood and CBB intervals, Brier, Brier skill, log loss, reliability with decade bins and test K-derived bins (Clopper-Pearson)"
+    },
+    "carry_forward_checks": [
+      {
+        "id": "CF1",
+        "item": "alert-volume drift at frozen thresholds, especially at small K",
+        "computed": "test alerts per hour at (a) the validation score-at-K thresholds and (b) the frozen empirical cost thresholds, against the validation alerts per hour, as a ratio; per model and per K or R",
+        "stage": "label-free"
+      },
+      {
+        "id": "CF2",
+        "item": "unstable LR configuration selection",
+        "computed": "stated as a validation-stage limitation; no other LR configuration is scored on test"
+      },
+      {
+        "id": "CF3",
+        "item": "under-prediction (validation O/E about 1.2-1.3) and the Bayes-vs-empirical gap",
+        "computed": "test O/E with its CBB 15-min interval next to the validation O/E; empirical minus Bayes threshold on test (alerts, TP, cost per hour) per R"
+      },
+      {
+        "id": "CF4",
+        "item": "LR-10 and HGB-14 operationally within one fraud of each other",
+        "computed": "delta TP@K at equal alert volume with paired CBB 15-min intervals; difference in frauds caught in each queue scenario"
+      }
+    ],
+    "not_run_on_test": [
+      "any configuration other than LR-10 and HGB-14 (plus the prior-only DummyClassifier reference)",
+      "any retrospective test optimum, including cost regret per R (D4)",
+      "isotonic, C-B and C-F calibration sensitivities (D9)",
+      "the bucketed top-k cross-check and the W1 -> W2 replay (validation-stage analyses)",
+      "any refit, recalibration or threshold change"
+    ],
+    "replicates": {
+      "conditional_primary": 5000,
+      "conditional_sensitivity": 2000,
+      "calibration_evaluation": 5000,
+      "iid_continuity": 2000
+    },
+    "decisions": {
+      "D1": "freeze-manifest schema version 2: added items inside validation_stage_decisions, a conventions block and a test_evaluation_plan block; validator and tests updated",
+      "D2": "step 10 is a separate commit that changes only the acknowledgment and approval fields; the runner checks that the manifest differs from its freeze-commit version in those fields only",
+      "D3": "test K-derived reliability edges, alert sets and queue reviewed sets are computed in a label-free stage inside the run, written to disk and hashed before the test labels are joined",
+      "D4": "no retrospective test optimum (no cost regret per R on test) is computed",
+      "D5": "queue and cost uncertainty on test: point estimates plus leave-one-15-min-block-out and leave-one-burst-out ranges (approved W2 conventions; clock kept)",
+      "D6": "carry-forward checks as listed in carry_forward_checks; descriptive only, no cutoffs",
+      "D7": "Confirmatory comparison on test; the champion decided at step 7 is unchanged (test never feeds back).",
+      "D8": "refit gate: exact equality to the recorded grid summaries and to the manifest's A/B; on mismatch a hard stop and no test scoring",
+      "D9": "calibration sensitivities (isotonic, C-B, C-F) are not run on test; only the frozen C-A sigmoid",
+      "D10": "SLA 4 h is kept in all 12 queue scenarios, flagged weakly identified, with the drain sensitivity",
+      "D11": "pre-registered headline (see headline); everything else is secondary or descriptive; the report leads with exactly the headline results",
+      "D12": "failed-run rule (see failed_run_rule), implemented in the two-phase run lock"
+    },
+    "failed_run_rule": {
+      "before_labels_joined": "If the run fails before the test labels are joined (the label-free stage is not yet hashed, or is hashed but the 'labels_joined' marker is not written), it may be rerun after a fix. The rerun is logged in the run lock with its reason.",
+      "after_labels_joined": "If the run fails after the test labels are joined, a rerun is allowed only to fix a technical error. It is logged as a deviation, it changes no frozen decision, threshold, metric list or headline, and the earlier partial output is kept.",
+      "completed": "A completed run is never rerun.",
+      "lock_markers": [
+        "started",
+        "label_free_done",
+        "labels_joined",
+        "completed",
+        "failed"
+      ],
+      "implementation": "two-phase run lock in reports/phase5b5_run_lock.json; partial outputs of a failed attempt are moved to reports/phase5b5_failed_attempts/attempt_<n>/, never deleted"
+    },
+    "outputs": {
+      "final_results": "reports/phase5_final_test_results.json",
+      "label_free_stage": "reports/phase5b5_label_free_stage.json",
+      "run_lock": "reports/phase5b5_run_lock.json",
+      "failed_attempts": "reports/phase5b5_failed_attempts"
+    },
+    "post_test_rule": "test results never change a decision; a defect found after test is fixed and reported as a post-test correction with both results shown (protocol Section 12.1)"
+  },
+  "test_scope_acknowledgement": {
+    "statement": "The test partition represents hour values 18-23 (elapsed hour modulo 24, not clock time) of the second day of one approximately 48-hour dataset: Time 151,329-172,792, 42,721 transactions, 52 frauds, measured prevalence 0.1217%. Of those frauds, 18 fall in a single elapsed hour (hour 42). Any final test result describes model behaviour in that window at that prevalence. It does not describe night-time traffic, other days, or production performance. (Phase 3 report, Section 7.)",
+    "acknowledged": null,
+    "acknowledged_by": null,
+    "date": null
+  }
+}
