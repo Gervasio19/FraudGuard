@@ -1,0 +1,4 @@
+# Deployment dependencies for the read-only results dashboard (Phase 5C-d).
+# Streamlit Community Cloud reads this file because it sits next to app/streamlit_app.py.
+# Streamlit brings pandas and altair; the dashboard needs nothing else.
+streamlit==1.67.0

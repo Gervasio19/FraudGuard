@@ -60,7 +60,7 @@ You can also check by hand. The expected value is `76274b691b16a6c49d3f159c88339
 python -m unittest discover -s tests
 ```
 
-- **Expected:** `Ran 529 tests … OK`. The suite uses the built-in `unittest`; pytest is not needed.
+- **Expected:** `Ran 540 tests … OK`. The suite uses the built-in `unittest`; pytest is not needed.
 - **Without the dataset**, the real-data test classes are reported as skipped.
 - Every test that fits a model on purpose uses small synthetic data. The real-data tests only check partition counts and refit the Phase 4 model against its committed result.
 

@@ -242,7 +242,7 @@ Every result is a committed JSON file, written under the storage policy (≤ 5 M
   - The freeze manifest `reports/phase5_freeze_manifest.json` holds every frozen decision and pins the development files by SHA-256.
   - The run lock records the single test run: started → label_free_done → labels_joined → completed.
   - `python -m src.reproducibility.verify_final` checks this record without reading data.
-- **Test suite:** 529 `unittest` tests, synthetic wherever a fit is involved.
+- **Test suite:** 540 `unittest` tests, synthetic wherever a fit is involved.
 
 ## 10. Methodological lessons
 

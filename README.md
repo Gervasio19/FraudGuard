@@ -32,7 +32,7 @@ FraudGuard is an educational portfolio project on ranking credit-card transactio
   - paired circular, moving and stationary block bootstraps;
   - selection-aware repeated held-out splits for the champion decision.
 - **Cost and capacity analysis with labelled assumptions:** fixed-K and real-time queue simulations and review-cost scenarios, with every assumed input marked hypothetical [H].
-- **Reproducibility:** pinned environment, dataset SHA-256 check, deterministic seeds, strict-JSON results, 529 `unittest` tests, and a read-only verification command.
+- **Reproducibility:** pinned environment, dataset SHA-256 check, deterministic seeds, strict-JSON results, 540 `unittest` tests, and a read-only verification command.
 
 ## Repository map
 
