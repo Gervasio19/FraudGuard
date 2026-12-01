@@ -1,0 +1,2576 @@
+{
+  "label": "post-hoc, exploratory, after test results were seen",
+  "role": "descriptive only; never feeds back into any model, threshold, champion, headline or frozen file; ideas go to the final report's future-work list only",
+  "definition": {
+    "missed_by_both": "rank > K under both LR-10 and HGB-14 (Section 9.2 key); primary K = 500 (never caught at any frozen K), secondary K = 100",
+    "burst": "consecutive frauds with gaps <= 300 s (approved 5B-4 convention)",
+    "decision": "P1-P4, Phase 5C plan, 2026-12-01"
+  },
+  "verification_gate": {
+    "passed": true,
+    "steps": [
+      "refit gate D8 (validation and T_cal summaries, calibrators A/B)",
+      "label-free stage rebuilt and equal to reports/phase5b5_label_free_stage.json",
+      "labels released only after the two steps above",
+      "test AP and TP@K of both models equal reports/phase5_final_test_results.json"
+    ],
+    "refit_gate": {
+      "LR-10": {
+        "validation_and_t_cal_summaries_identical": true,
+        "calibration_status": "calibrated",
+        "A": 0.5132272804046839,
+        "B": -7.3857373609663135,
+        "refit_calibrator_identical": true
+      },
+      "HGB-14": {
+        "validation_and_t_cal_summaries_identical": true,
+        "calibration_status": "calibrated",
+        "A": 0.46148432160181574,
+        "B": -3.1654118180756443,
+        "refit_calibrator_identical": true
+      }
+    }
+  },
+  "test": {
+    "evidence_class": "model_generated",
+    "n_rows": 42721,
+    "n_frauds": 52,
+    "context_amount_legitimate": {
+      "median": 16.0,
+      "p90": 168.0
+    },
+    "primary": {
+      "k": 500,
+      "missed_by_both": {
+        "n": 9,
+        "amount": {
+          "min": 0.0,
+          "median": 19.95,
+          "max": 1096.99,
+          "n_at_most_1": 2
+        },
+        "elapsed_hours": {
+          "42": 3,
+          "43": 2,
+          "44": 1,
+          "46": 2,
+          "47": 1
+        },
+        "n_in_burst_hour": 3,
+        "n_in_multi_fraud_burst": 8,
+        "n_isolated": 1,
+        "median_rank": {
+          "LR-10": 4991.0,
+          "HGB-14": 3617.0
+        },
+        "max_calibrated_probability": {
+          "LR-10": 0.001194095985663992,
+          "HGB-14": 0.00048322894417874673
+        },
+        "n_in_burst_with_a_caught_member": 4
+      },
+      "caught_by_at_least_one": {
+        "n": 43,
+        "amount": {
+          "min": 0.0,
+          "median": 4.9,
+          "max": 1504.93,
+          "n_at_most_1": 18
+        },
+        "elapsed_hours": {
+          "42": 15,
+          "43": 10,
+          "44": 9,
+          "45": 2,
+          "46": 4,
+          "47": 3
+        },
+        "n_in_burst_hour": 15,
+        "n_in_multi_fraud_burst": 36,
+        "n_isolated": 7,
+        "median_rank": {
+          "LR-10": 23.0,
+          "HGB-14": 22.0
+        },
+        "max_calibrated_probability": {
+          "LR-10": 0.9999941450380003,
+          "HGB-14": 0.972138565480827
+        }
+      },
+      "missed_by_one_model_only": {
+        "LR-10": 1,
+        "HGB-14": 0
+      }
+    },
+    "secondary": {
+      "k": 100,
+      "missed_by_both": {
+        "n": 11,
+        "amount": {
+          "min": 0.0,
+          "median": 19.95,
+          "max": 1096.99,
+          "n_at_most_1": 2
+        },
+        "elapsed_hours": {
+          "42": 3,
+          "43": 3,
+          "44": 1,
+          "46": 3,
+          "47": 1
+        },
+        "n_in_burst_hour": 3,
+        "n_in_multi_fraud_burst": 10,
+        "n_isolated": 1,
+        "median_rank": {
+          "LR-10": 4083.0,
+          "HGB-14": 3394.0
+        },
+        "max_calibrated_probability": {
+          "LR-10": 0.002542295769094875,
+          "HGB-14": 0.0019522528143801937
+        },
+        "n_in_burst_with_a_caught_member": 4
+      },
+      "caught_by_at_least_one": {
+        "n": 41,
+        "amount": {
+          "min": 0.0,
+          "median": 4.9,
+          "max": 1504.93,
+          "n_at_most_1": 18
+        },
+        "elapsed_hours": {
+          "42": 15,
+          "43": 9,
+          "44": 9,
+          "45": 2,
+          "46": 3,
+          "47": 3
+        },
+        "n_in_burst_hour": 15,
+        "n_in_multi_fraud_burst": 34,
+        "n_isolated": 7,
+        "median_rank": {
+          "LR-10": 22.0,
+          "HGB-14": 21.0
+        },
+        "max_calibrated_probability": {
+          "LR-10": 0.9999941450380003,
+          "HGB-14": 0.972138565480827
+        }
+      },
+      "missed_by_one_model_only": {
+        "LR-10": 0,
+        "HGB-14": 2
+      }
+    },
+    "frauds": [
+      {
+        "time": 151916,
+        "elapsed_hour": 42,
+        "amount": 0.01,
+        "burst_id": 0,
+        "burst_size": 7,
+        "rank": {
+          "LR-10": 19,
+          "HGB-14": 27
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9933840866828263,
+          "HGB-14": 0.8339349489736688
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 151972,
+        "elapsed_hour": 42,
+        "amount": 57.73,
+        "burst_id": 0,
+        "burst_size": 7,
+        "rank": {
+          "LR-10": 21,
+          "HGB-14": 34
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9856553023914378,
+          "HGB-14": 0.6169621266130046
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 152036,
+        "elapsed_hour": 42,
+        "amount": 1.0,
+        "burst_id": 0,
+        "burst_size": 7,
+        "rank": {
+          "LR-10": 2,
+          "HGB-14": 1
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9999941450380003,
+          "HGB-14": 0.972138565480827
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 152058,
+        "elapsed_hour": 42,
+        "amount": 1.0,
+        "burst_id": 0,
+        "burst_size": 7,
+        "rank": {
+          "LR-10": 3,
+          "HGB-14": 3
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9999913525914531,
+          "HGB-14": 0.9590051484432229
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 152098,
+        "elapsed_hour": 42,
+        "amount": 1.0,
+        "burst_id": 0,
+        "burst_size": 7,
+        "rank": {
+          "LR-10": 4,
+          "HGB-14": 13
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9999856793890007,
+          "HGB-14": 0.8984036972761632
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 152165,
+        "elapsed_hour": 42,
+        "amount": 1.0,
+        "burst_id": 0,
+        "burst_size": 7,
+        "rank": {
+          "LR-10": 6,
+          "HGB-14": 29
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9999762731507909,
+          "HGB-14": 0.813531948322257
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 152307,
+        "elapsed_hour": 42,
+        "amount": 1.0,
+        "burst_id": 0,
+        "burst_size": 7,
+        "rank": {
+          "LR-10": 8,
+          "HGB-14": 32
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9999606729607959,
+          "HGB-14": 0.747483188059099
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 152710,
+        "elapsed_hour": 42,
+        "amount": 2.47,
+        "burst_id": 1,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 4991,
+          "HGB-14": 2077
+        },
+        "calibrated_probability": {
+          "LR-10": 0.00032889304832519006,
+          "HGB-14": 0.00048113009257560075
+        },
+        "missed_by_both_k500": true,
+        "missed_by_both_k100": true
+      },
+      {
+        "time": 152802,
+        "elapsed_hour": 42,
+        "amount": 357.95,
+        "burst_id": 1,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 2098,
+          "HGB-14": 2346
+        },
+        "calibrated_probability": {
+          "LR-10": 0.0005429579134613043,
+          "HGB-14": 0.0004398654396854735
+        },
+        "missed_by_both_k500": true,
+        "missed_by_both_k100": true
+      },
+      {
+        "time": 153653,
+        "elapsed_hour": 42,
+        "amount": 247.86,
+        "burst_id": 2,
+        "burst_size": 3,
+        "rank": {
+          "LR-10": 52,
+          "HGB-14": 41
+        },
+        "calibrated_probability": {
+          "LR-10": 0.07226440166564765,
+          "HGB-14": 0.2352623282537627
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 153761,
+        "elapsed_hour": 42,
+        "amount": 51.37,
+        "burst_id": 2,
+        "burst_size": 3,
+        "rank": {
+          "LR-10": 29,
+          "HGB-14": 2
+        },
+        "calibrated_probability": {
+          "LR-10": 0.6544396919811296,
+          "HGB-14": 0.9621580233366329
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 153875,
+        "elapsed_hour": 42,
+        "amount": 0.0,
+        "burst_id": 2,
+        "burst_size": 3,
+        "rank": {
+          "LR-10": 22,
+          "HGB-14": 18
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9819117803432207,
+          "HGB-14": 0.8682171267483398
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 154181,
+        "elapsed_hour": 42,
+        "amount": 0.76,
+        "burst_id": 3,
+        "burst_size": 6,
+        "rank": {
+          "LR-10": 55,
+          "HGB-14": 45
+        },
+        "calibrated_probability": {
+          "LR-10": 0.04410079514804575,
+          "HGB-14": 0.1554387943895936
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 154278,
+        "elapsed_hour": 42,
+        "amount": 1504.93,
+        "burst_id": 3,
+        "burst_size": 6,
+        "rank": {
+          "LR-10": 28,
+          "HGB-14": 30
+        },
+        "calibrated_probability": {
+          "LR-10": 0.8009340892844864,
+          "HGB-14": 0.785845764024252
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 154309,
+        "elapsed_hour": 42,
+        "amount": 1096.99,
+        "burst_id": 3,
+        "burst_size": 6,
+        "rank": {
+          "LR-10": 11207,
+          "HGB-14": 3394
+        },
+        "calibrated_probability": {
+          "LR-10": 0.0001734482030884778,
+          "HGB-14": 0.0003482832361587495
+        },
+        "missed_by_both_k500": true,
+        "missed_by_both_k100": true
+      },
+      {
+        "time": 154493,
+        "elapsed_hour": 42,
+        "amount": 35.0,
+        "burst_id": 3,
+        "burst_size": 6,
+        "rank": {
+          "LR-10": 36,
+          "HGB-14": 22
+        },
+        "calibrated_probability": {
+          "LR-10": 0.14479203528402132,
+          "HGB-14": 0.8450174113455411
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 154599,
+        "elapsed_hour": 42,
+        "amount": 6.74,
+        "burst_id": 3,
+        "burst_size": 6,
+        "rank": {
+          "LR-10": 15,
+          "HGB-14": 6
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9987231175057801,
+          "HGB-14": 0.9482283700854013
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 154657,
+        "elapsed_hour": 42,
+        "amount": 0.77,
+        "burst_id": 3,
+        "burst_size": 6,
+        "rank": {
+          "LR-10": 10,
+          "HGB-14": 7
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9998435575041241,
+          "HGB-14": 0.936139610845205
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 155054,
+        "elapsed_hour": 43,
+        "amount": 0.77,
+        "burst_id": 4,
+        "burst_size": 1,
+        "rank": {
+          "LR-10": 12,
+          "HGB-14": 4
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9997145079808207,
+          "HGB-14": 0.9566347287572893
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 155359,
+        "elapsed_hour": 43,
+        "amount": 0.77,
+        "burst_id": 5,
+        "burst_size": 6,
+        "rank": {
+          "LR-10": 14,
+          "HGB-14": 5
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9995256568037395,
+          "HGB-14": 0.9545031826209118
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 155535,
+        "elapsed_hour": 43,
+        "amount": 3.9,
+        "burst_id": 5,
+        "burst_size": 6,
+        "rank": {
+          "LR-10": 17,
+          "HGB-14": 31
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9951816515294846,
+          "HGB-14": 0.7557482359319577
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 155542,
+        "elapsed_hour": 43,
+        "amount": 3.14,
+        "burst_id": 5,
+        "burst_size": 6,
+        "rank": {
+          "LR-10": 160,
+          "HGB-14": 302
+        },
+        "calibrated_probability": {
+          "LR-10": 0.002542295769094875,
+          "HGB-14": 0.0016971591999954063
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": true
+      },
+      {
+        "time": 155548,
+        "elapsed_hour": 43,
+        "amount": 7.06,
+        "burst_id": 5,
+        "burst_size": 6,
+        "rank": {
+          "LR-10": 97,
+          "HGB-14": 101
+        },
+        "calibrated_probability": {
+          "LR-10": 0.004443233409116051,
+          "HGB-14": 0.005761707966187828
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 155554,
+        "elapsed_hour": 43,
+        "amount": 94.82,
+        "burst_id": 5,
+        "burst_size": 6,
+        "rank": {
+          "LR-10": 18,
+          "HGB-14": 24
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9943668144939671,
+          "HGB-14": 0.8399156306335038
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 155662,
+        "elapsed_hour": 43,
+        "amount": 0.77,
+        "burst_id": 5,
+        "burst_size": 6,
+        "rank": {
+          "LR-10": 11,
+          "HGB-14": 8
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9997373932711431,
+          "HGB-14": 0.9264892238093356
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 155965,
+        "elapsed_hour": 43,
+        "amount": 0.77,
+        "burst_id": 6,
+        "burst_size": 1,
+        "rank": {
+          "LR-10": 13,
+          "HGB-14": 23
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9996530330098783,
+          "HGB-14": 0.843252168805961
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 156685,
+        "elapsed_hour": 43,
+        "amount": 187.11,
+        "burst_id": 7,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 12623,
+          "HGB-14": 15820
+        },
+        "calibrated_probability": {
+          "LR-10": 0.00015650834458218538,
+          "HGB-14": 0.00010970597668833202
+        },
+        "missed_by_both_k500": true,
+        "missed_by_both_k100": true
+      },
+      {
+        "time": 156710,
+        "elapsed_hour": 43,
+        "amount": 7.59,
+        "burst_id": 7,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 509,
+          "HGB-14": 3976
+        },
+        "calibrated_probability": {
+          "LR-10": 0.001194095985663992,
+          "HGB-14": 0.00030868133752120326
+        },
+        "missed_by_both_k500": true,
+        "missed_by_both_k100": true
+      },
+      {
+        "time": 157207,
+        "elapsed_hour": 43,
+        "amount": 4.97,
+        "burst_id": 8,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 24,
+          "HGB-14": 19
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9341916255269221,
+          "HGB-14": 0.8643916776334603
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 157284,
+        "elapsed_hour": 43,
+        "amount": 0.77,
+        "burst_id": 8,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 20,
+          "HGB-14": 9
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9890949071011326,
+          "HGB-14": 0.9222706661639397
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 158638,
+        "elapsed_hour": 44,
+        "amount": 296.0,
+        "burst_id": 9,
+        "burst_size": 1,
+        "rank": {
+          "LR-10": 45,
+          "HGB-14": 35
+        },
+        "calibrated_probability": {
+          "LR-10": 0.09099374742249144,
+          "HGB-14": 0.5949651650652279
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 159844,
+        "elapsed_hour": 44,
+        "amount": 45.51,
+        "burst_id": 10,
+        "burst_size": 9,
+        "rank": {
+          "LR-10": 31,
+          "HGB-14": 36
+        },
+        "calibrated_probability": {
+          "LR-10": 0.553126912926467,
+          "HGB-14": 0.48833716628896495
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 160034,
+        "elapsed_hour": 44,
+        "amount": 4.9,
+        "burst_id": 10,
+        "burst_size": 9,
+        "rank": {
+          "LR-10": 34,
+          "HGB-14": 39
+        },
+        "calibrated_probability": {
+          "LR-10": 0.28755061678288796,
+          "HGB-14": 0.2525311602386424
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 160243,
+        "elapsed_hour": 44,
+        "amount": 156.0,
+        "burst_id": 10,
+        "burst_size": 9,
+        "rank": {
+          "LR-10": 32,
+          "HGB-14": 16
+        },
+        "calibrated_probability": {
+          "LR-10": 0.3941705085748923,
+          "HGB-14": 0.8790274230708826
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 160537,
+        "elapsed_hour": 44,
+        "amount": 4.69,
+        "burst_id": 10,
+        "burst_size": 9,
+        "rank": {
+          "LR-10": 9,
+          "HGB-14": 11
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9998910703209074,
+          "HGB-14": 0.9114009512517567
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 160665,
+        "elapsed_hour": 44,
+        "amount": 0.77,
+        "burst_id": 10,
+        "burst_size": 9,
+        "rank": {
+          "LR-10": 5,
+          "HGB-14": 21
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9999776849950825,
+          "HGB-14": 0.8455275319867961
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 160791,
+        "elapsed_hour": 44,
+        "amount": 1.0,
+        "burst_id": 10,
+        "burst_size": 9,
+        "rank": {
+          "LR-10": 709,
+          "HGB-14": 3617
+        },
+        "calibrated_probability": {
+          "LR-10": 0.000995921421846434,
+          "HGB-14": 0.00033161191621116487
+        },
+        "missed_by_both_k500": true,
+        "missed_by_both_k100": true
+      },
+      {
+        "time": 160870,
+        "elapsed_hour": 44,
+        "amount": 0.77,
+        "burst_id": 10,
+        "burst_size": 9,
+        "rank": {
+          "LR-10": 7,
+          "HGB-14": 26
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9999608538381471,
+          "HGB-14": 0.8364058225869193
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 160895,
+        "elapsed_hour": 44,
+        "amount": 127.14,
+        "burst_id": 10,
+        "burst_size": 9,
+        "rank": {
+          "LR-10": 23,
+          "HGB-14": 12
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9684262705467984,
+          "HGB-14": 0.9023498460050059
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 161154,
+        "elapsed_hour": 44,
+        "amount": 0.38,
+        "burst_id": 10,
+        "burst_size": 9,
+        "rank": {
+          "LR-10": 16,
+          "HGB-14": 10
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9957919795809081,
+          "HGB-14": 0.9212376416715097
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 163181,
+        "elapsed_hour": 45,
+        "amount": 39.98,
+        "burst_id": 11,
+        "burst_size": 1,
+        "rank": {
+          "LR-10": 27,
+          "HGB-14": 42
+        },
+        "calibrated_probability": {
+          "LR-10": 0.8057151937674925,
+          "HGB-14": 0.22470835854511265
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 165132,
+        "elapsed_hour": 45,
+        "amount": 12.31,
+        "burst_id": 12,
+        "burst_size": 1,
+        "rank": {
+          "LR-10": 85,
+          "HGB-14": 104
+        },
+        "calibrated_probability": {
+          "LR-10": 0.006671127236472512,
+          "HGB-14": 0.005234644232229124
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 165981,
+        "elapsed_hour": 46,
+        "amount": 0.0,
+        "burst_id": 13,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 2604,
+          "HGB-14": 39507
+        },
+        "calibrated_probability": {
+          "LR-10": 0.00048378962997497517,
+          "HGB-14": 3.3779215588125656e-05
+        },
+        "missed_by_both_k500": true,
+        "missed_by_both_k100": true
+      },
+      {
+        "time": 166028,
+        "elapsed_hour": 46,
+        "amount": 39.9,
+        "burst_id": 13,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 42,
+          "HGB-14": 82
+        },
+        "calibrated_probability": {
+          "LR-10": 0.10201063829501951,
+          "HGB-14": 0.00922367579430318
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 166831,
+        "elapsed_hour": 46,
+        "amount": 634.3,
+        "burst_id": 14,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 4083,
+          "HGB-14": 247
+        },
+        "calibrated_probability": {
+          "LR-10": 0.0003753553123512236,
+          "HGB-14": 0.0019522528143801937
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": true
+      },
+      {
+        "time": 166883,
+        "elapsed_hour": 46,
+        "amount": 19.95,
+        "burst_id": 14,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 11567,
+          "HGB-14": 2060
+        },
+        "calibrated_probability": {
+          "LR-10": 0.00016861746929661744,
+          "HGB-14": 0.00048322894417874673
+        },
+        "missed_by_both_k500": true,
+        "missed_by_both_k100": true
+      },
+      {
+        "time": 167338,
+        "elapsed_hour": 46,
+        "amount": 349.08,
+        "burst_id": 15,
+        "burst_size": 1,
+        "rank": {
+          "LR-10": 30,
+          "HGB-14": 25
+        },
+        "calibrated_probability": {
+          "LR-10": 0.5987353886796843,
+          "HGB-14": 0.8386272613717569
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 169142,
+        "elapsed_hour": 46,
+        "amount": 390.0,
+        "burst_id": 16,
+        "burst_size": 3,
+        "rank": {
+          "LR-10": 25,
+          "HGB-14": 17
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9214215680784492,
+          "HGB-14": 0.8726598698654305
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 169347,
+        "elapsed_hour": 47,
+        "amount": 0.76,
+        "burst_id": 16,
+        "burst_size": 3,
+        "rank": {
+          "LR-10": 33,
+          "HGB-14": 15
+        },
+        "calibrated_probability": {
+          "LR-10": 0.3618136459355532,
+          "HGB-14": 0.8807777085132735
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 169351,
+        "elapsed_hour": 47,
+        "amount": 77.89,
+        "burst_id": 16,
+        "burst_size": 3,
+        "rank": {
+          "LR-10": 43,
+          "HGB-14": 20
+        },
+        "calibrated_probability": {
+          "LR-10": 0.09641955037130977,
+          "HGB-14": 0.8598618174196502
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 169966,
+        "elapsed_hour": 47,
+        "amount": 245.0,
+        "burst_id": 17,
+        "burst_size": 1,
+        "rank": {
+          "LR-10": 26,
+          "HGB-14": 14
+        },
+        "calibrated_probability": {
+          "LR-10": 0.8215901789648409,
+          "HGB-14": 0.8948801048706712
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 170348,
+        "elapsed_hour": 47,
+        "amount": 42.53,
+        "burst_id": 18,
+        "burst_size": 1,
+        "rank": {
+          "LR-10": 5504,
+          "HGB-14": 12059
+        },
+        "calibrated_probability": {
+          "LR-10": 0.00030831299758071366,
+          "HGB-14": 0.0001352426432355264
+        },
+        "missed_by_both_k500": true,
+        "missed_by_both_k100": true
+      }
+    ],
+    "precision_recall_points": {
+      "LR-10": [
+        [
+          0.019230769230769232,
+          0.5
+        ],
+        [
+          0.038461538461538464,
+          0.6666666666666666
+        ],
+        [
+          0.057692307692307696,
+          0.75
+        ],
+        [
+          0.07692307692307693,
+          0.8
+        ],
+        [
+          0.09615384615384616,
+          0.8333333333333334
+        ],
+        [
+          0.11538461538461539,
+          0.8571428571428571
+        ],
+        [
+          0.1346153846153846,
+          0.875
+        ],
+        [
+          0.15384615384615385,
+          0.8888888888888888
+        ],
+        [
+          0.17307692307692307,
+          0.9
+        ],
+        [
+          0.19230769230769232,
+          0.9090909090909091
+        ],
+        [
+          0.21153846153846154,
+          0.9166666666666666
+        ],
+        [
+          0.23076923076923078,
+          0.9230769230769231
+        ],
+        [
+          0.25,
+          0.9285714285714286
+        ],
+        [
+          0.2692307692307692,
+          0.9333333333333333
+        ],
+        [
+          0.28846153846153844,
+          0.9375
+        ],
+        [
+          0.3076923076923077,
+          0.9411764705882353
+        ],
+        [
+          0.3269230769230769,
+          0.9444444444444444
+        ],
+        [
+          0.34615384615384615,
+          0.9473684210526315
+        ],
+        [
+          0.36538461538461536,
+          0.95
+        ],
+        [
+          0.38461538461538464,
+          0.9523809523809523
+        ],
+        [
+          0.40384615384615385,
+          0.9545454545454546
+        ],
+        [
+          0.4230769230769231,
+          0.9565217391304348
+        ],
+        [
+          0.4423076923076923,
+          0.9583333333333334
+        ],
+        [
+          0.46153846153846156,
+          0.96
+        ],
+        [
+          0.4807692307692308,
+          0.9615384615384616
+        ],
+        [
+          0.5,
+          0.9629629629629629
+        ],
+        [
+          0.5192307692307693,
+          0.9642857142857143
+        ],
+        [
+          0.5384615384615384,
+          0.9655172413793104
+        ],
+        [
+          0.5576923076923077,
+          0.9666666666666667
+        ],
+        [
+          0.5769230769230769,
+          0.967741935483871
+        ],
+        [
+          0.5961538461538461,
+          0.96875
+        ],
+        [
+          0.6153846153846154,
+          0.9696969696969697
+        ],
+        [
+          0.6346153846153846,
+          0.9705882352941176
+        ],
+        [
+          0.6538461538461539,
+          0.9444444444444444
+        ],
+        [
+          0.6730769230769231,
+          0.8333333333333334
+        ],
+        [
+          0.6923076923076923,
+          0.8372093023255814
+        ],
+        [
+          0.7115384615384616,
+          0.8222222222222222
+        ],
+        [
+          0.7307692307692307,
+          0.7307692307692307
+        ],
+        [
+          0.75,
+          0.7090909090909091
+        ],
+        [
+          0.7692307692307693,
+          0.47058823529411764
+        ],
+        [
+          0.7884615384615384,
+          0.422680412371134
+        ],
+        [
+          0.8076923076923077,
+          0.2625
+        ],
+        [
+          0.8269230769230769,
+          0.08447937131630648
+        ],
+        [
+          0.8461538461538461,
+          0.06205923836389281
+        ],
+        [
+          0.8653846153846154,
+          0.021448999046711152
+        ],
+        [
+          0.8846153846153846,
+          0.017665130568356373
+        ],
+        [
+          0.9038461538461539,
+          0.01151114376683811
+        ],
+        [
+          0.9230769230769231,
+          0.009617311160088158
+        ],
+        [
+          0.9423076923076923,
+          0.008902616279069768
+        ],
+        [
+          0.9615384615384616,
+          0.00446149727848666
+        ],
+        [
+          0.9807692307692307,
+          0.0044090948387654535
+        ],
+        [
+          1.0,
+          0.004119464469618949
+        ]
+      ],
+      "HGB-14": [
+        [
+          0.019230769230769232,
+          1.0
+        ],
+        [
+          0.038461538461538464,
+          1.0
+        ],
+        [
+          0.057692307692307696,
+          1.0
+        ],
+        [
+          0.07692307692307693,
+          1.0
+        ],
+        [
+          0.09615384615384616,
+          1.0
+        ],
+        [
+          0.11538461538461539,
+          1.0
+        ],
+        [
+          0.1346153846153846,
+          1.0
+        ],
+        [
+          0.15384615384615385,
+          1.0
+        ],
+        [
+          0.17307692307692307,
+          1.0
+        ],
+        [
+          0.19230769230769232,
+          1.0
+        ],
+        [
+          0.21153846153846154,
+          1.0
+        ],
+        [
+          0.23076923076923078,
+          1.0
+        ],
+        [
+          0.25,
+          1.0
+        ],
+        [
+          0.2692307692307692,
+          1.0
+        ],
+        [
+          0.28846153846153844,
+          1.0
+        ],
+        [
+          0.3076923076923077,
+          1.0
+        ],
+        [
+          0.3269230769230769,
+          1.0
+        ],
+        [
+          0.34615384615384615,
+          1.0
+        ],
+        [
+          0.36538461538461536,
+          1.0
+        ],
+        [
+          0.38461538461538464,
+          1.0
+        ],
+        [
+          0.40384615384615385,
+          1.0
+        ],
+        [
+          0.4230769230769231,
+          1.0
+        ],
+        [
+          0.4423076923076923,
+          1.0
+        ],
+        [
+          0.46153846153846156,
+          1.0
+        ],
+        [
+          0.4807692307692308,
+          1.0
+        ],
+        [
+          0.5,
+          1.0
+        ],
+        [
+          0.5192307692307693,
+          1.0
+        ],
+        [
+          0.5384615384615384,
+          0.9655172413793104
+        ],
+        [
+          0.5576923076923077,
+          0.9666666666666667
+        ],
+        [
+          0.5769230769230769,
+          0.967741935483871
+        ],
+        [
+          0.5961538461538461,
+          0.96875
+        ],
+        [
+          0.6153846153846154,
+          0.9411764705882353
+        ],
+        [
+          0.6346153846153846,
+          0.9428571428571428
+        ],
+        [
+          0.6538461538461539,
+          0.9444444444444444
+        ],
+        [
+          0.6730769230769231,
+          0.8974358974358975
+        ],
+        [
+          0.6923076923076923,
+          0.8780487804878049
+        ],
+        [
+          0.7115384615384616,
+          0.8809523809523809
+        ],
+        [
+          0.7307692307692307,
+          0.8444444444444444
+        ],
+        [
+          0.75,
+          0.47560975609756095
+        ],
+        [
+          0.7692307692307693,
+          0.39603960396039606
+        ],
+        [
+          0.7884615384615384,
+          0.3942307692307692
+        ],
+        [
+          0.8076923076923077,
+          0.1700404858299595
+        ],
+        [
+          0.8269230769230769,
+          0.1423841059602649
+        ],
+        [
+          0.8461538461538461,
+          0.021359223300970873
+        ],
+        [
+          0.8653846153846154,
+          0.021665864227250843
+        ],
+        [
+          0.8846153846153846,
+          0.0196078431372549
+        ],
+        [
+          0.9038461538461539,
+          0.013847967000589274
+        ],
+        [
+          0.9230769230769231,
+          0.013270666298037047
+        ],
+        [
+          0.9423076923076923,
+          0.01232394366197183
+        ],
+        [
+          0.9615384615384616,
+          0.004146280786134837
+        ],
+        [
+          0.9807692307692307,
+          0.0032237673830594186
+        ],
+        [
+          1.0,
+          0.0013162224415926291
+        ]
+      ]
+    }
+  },
+  "validation_comparison": {
+    "evidence_class": "model_generated",
+    "partition": "validation (development data; scores from the same refit)",
+    "n_frauds": 56,
+    "primary": {
+      "k": 500,
+      "missed_by_both": {
+        "n": 4,
+        "amount": {
+          "min": 0.0,
+          "median": 2.59,
+          "max": 108.51,
+          "n_at_most_1": 2
+        },
+        "elapsed_hours": {
+          "37": 1,
+          "38": 1,
+          "39": 2
+        },
+        "n_in_burst_hour": 0,
+        "n_in_multi_fraud_burst": 4,
+        "n_isolated": 0,
+        "median_rank": {
+          "LR-10": 9673.5,
+          "HGB-14": 7393.0
+        },
+        "max_calibrated_probability": {
+          "LR-10": 0.00043724571373574526,
+          "HGB-14": 0.0006481685445834899
+        },
+        "n_in_burst_with_a_caught_member": 4
+      },
+      "caught_by_at_least_one": {
+        "n": 52,
+        "amount": {
+          "min": 0.0,
+          "median": 8.15,
+          "max": 1335.0,
+          "n_at_most_1": 18
+        },
+        "elapsed_hours": {
+          "36": 1,
+          "37": 7,
+          "38": 9,
+          "39": 10,
+          "40": 8,
+          "41": 17
+        },
+        "n_in_burst_hour": 0,
+        "n_in_multi_fraud_burst": 46,
+        "n_isolated": 6,
+        "median_rank": {
+          "LR-10": 26.5,
+          "HGB-14": 26.5
+        },
+        "max_calibrated_probability": {
+          "LR-10": 0.9998505698512175,
+          "HGB-14": 0.9805458902138358
+        }
+      },
+      "missed_by_one_model_only": {
+        "LR-10": 0,
+        "HGB-14": 0
+      }
+    },
+    "secondary": {
+      "k": 100,
+      "missed_by_both": {
+        "n": 7,
+        "amount": {
+          "min": 0.0,
+          "median": 8.0,
+          "max": 108.51,
+          "n_at_most_1": 2
+        },
+        "elapsed_hours": {
+          "37": 1,
+          "38": 2,
+          "39": 2,
+          "40": 1,
+          "41": 1
+        },
+        "n_in_burst_hour": 0,
+        "n_in_multi_fraud_burst": 6,
+        "n_isolated": 1,
+        "median_rank": {
+          "LR-10": 3622.0,
+          "HGB-14": 1519.0
+        },
+        "max_calibrated_probability": {
+          "LR-10": 0.004053852042739998,
+          "HGB-14": 0.0064156874409087485
+        },
+        "n_in_burst_with_a_caught_member": 6
+      },
+      "caught_by_at_least_one": {
+        "n": 49,
+        "amount": {
+          "min": 0.0,
+          "median": 2.22,
+          "max": 1335.0,
+          "n_at_most_1": 18
+        },
+        "elapsed_hours": {
+          "36": 1,
+          "37": 7,
+          "38": 8,
+          "39": 10,
+          "40": 7,
+          "41": 16
+        },
+        "n_in_burst_hour": 0,
+        "n_in_multi_fraud_burst": 44,
+        "n_isolated": 5,
+        "median_rank": {
+          "LR-10": 25.0,
+          "HGB-14": 25.0
+        },
+        "max_calibrated_probability": {
+          "LR-10": 0.9998505698512175,
+          "HGB-14": 0.9805458902138358
+        }
+      },
+      "missed_by_one_model_only": {
+        "LR-10": 0,
+        "HGB-14": 1
+      }
+    },
+    "frauds": [
+      {
+        "time": 133184,
+        "elapsed_hour": 36,
+        "amount": 1335.0,
+        "burst_id": 0,
+        "burst_size": 1,
+        "rank": {
+          "LR-10": 34,
+          "HGB-14": 38
+        },
+        "calibrated_probability": {
+          "LR-10": 0.6914513076480061,
+          "HGB-14": 0.43036827062551486
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 133731,
+        "elapsed_hour": 37,
+        "amount": 0.0,
+        "burst_id": 1,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 18,
+          "HGB-14": 12
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9748375603375119,
+          "HGB-14": 0.9254546344373872
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 133958,
+        "elapsed_hour": 37,
+        "amount": 130.21,
+        "burst_id": 1,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 40,
+          "HGB-14": 4
+        },
+        "calibrated_probability": {
+          "LR-10": 0.3629824314048278,
+          "HGB-14": 0.9652724175988657
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 134766,
+        "elapsed_hour": 37,
+        "amount": 1.0,
+        "burst_id": 2,
+        "burst_size": 6,
+        "rank": {
+          "LR-10": 27,
+          "HGB-14": 37
+        },
+        "calibrated_probability": {
+          "LR-10": 0.8887485850639789,
+          "HGB-14": 0.5108875968674912
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 134769,
+        "elapsed_hour": 37,
+        "amount": 925.31,
+        "burst_id": 2,
+        "burst_size": 6,
+        "rank": {
+          "LR-10": 29,
+          "HGB-14": 35
+        },
+        "calibrated_probability": {
+          "LR-10": 0.8388821368816651,
+          "HGB-14": 0.6938270709944312
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 134928,
+        "elapsed_hour": 37,
+        "amount": 0.0,
+        "burst_id": 2,
+        "burst_size": 6,
+        "rank": {
+          "LR-10": 16,
+          "HGB-14": 28
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9774698770053217,
+          "HGB-14": 0.8065505894310713
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 135095,
+        "elapsed_hour": 37,
+        "amount": 345.0,
+        "burst_id": 2,
+        "burst_size": 6,
+        "rank": {
+          "LR-10": 39,
+          "HGB-14": 22
+        },
+        "calibrated_probability": {
+          "LR-10": 0.3687470904422873,
+          "HGB-14": 0.8524879643230184
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 135102,
+        "elapsed_hour": 37,
+        "amount": 108.51,
+        "burst_id": 2,
+        "burst_size": 6,
+        "rank": {
+          "LR-10": 15076,
+          "HGB-14": 11103
+        },
+        "calibrated_probability": {
+          "LR-10": 0.0001493716062320741,
+          "HGB-14": 0.0001538330061159364
+        },
+        "missed_by_both_k500": true,
+        "missed_by_both_k100": true
+      },
+      {
+        "time": 135314,
+        "elapsed_hour": 37,
+        "amount": 84.28,
+        "burst_id": 2,
+        "burst_size": 6,
+        "rank": {
+          "LR-10": 28,
+          "HGB-14": 6
+        },
+        "calibrated_probability": {
+          "LR-10": 0.8598742183357775,
+          "HGB-14": 0.9498718124227018
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 137211,
+        "elapsed_hour": 38,
+        "amount": 39.45,
+        "burst_id": 3,
+        "burst_size": 1,
+        "rank": {
+          "LR-10": 17,
+          "HGB-14": 10
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9760478636102358,
+          "HGB-14": 0.9325347606646663
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 138894,
+        "elapsed_hour": 38,
+        "amount": 0.01,
+        "burst_id": 4,
+        "burst_size": 4,
+        "rank": {
+          "LR-10": 23,
+          "HGB-14": 34
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9313619503992321,
+          "HGB-14": 0.7360385372906341
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 138942,
+        "elapsed_hour": 38,
+        "amount": 727.91,
+        "burst_id": 4,
+        "burst_size": 4,
+        "rank": {
+          "LR-10": 15,
+          "HGB-14": 32
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9801897294959162,
+          "HGB-14": 0.7776362750199495
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 139107,
+        "elapsed_hour": 38,
+        "amount": 22.47,
+        "burst_id": 4,
+        "burst_size": 4,
+        "rank": {
+          "LR-10": 178,
+          "HGB-14": 262
+        },
+        "calibrated_probability": {
+          "LR-10": 0.0026906156692950165,
+          "HGB-14": 0.002330726051889814
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": true
+      },
+      {
+        "time": 139117,
+        "elapsed_hour": 38,
+        "amount": 8.3,
+        "burst_id": 4,
+        "burst_size": 4,
+        "rank": {
+          "LR-10": 13,
+          "HGB-14": 47
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9841838090427997,
+          "HGB-14": 0.11205988709524238
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 139767,
+        "elapsed_hour": 38,
+        "amount": 120.54,
+        "burst_id": 5,
+        "burst_size": 3,
+        "rank": {
+          "LR-10": 8,
+          "HGB-14": 8
+        },
+        "calibrated_probability": {
+          "LR-10": 0.993170301755857,
+          "HGB-14": 0.9441745158347989
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 139816,
+        "elapsed_hour": 38,
+        "amount": 0.69,
+        "burst_id": 5,
+        "burst_size": 3,
+        "rank": {
+          "LR-10": 3622,
+          "HGB-14": 1519
+        },
+        "calibrated_probability": {
+          "LR-10": 0.00043724571373574526,
+          "HGB-14": 0.0006481685445834899
+        },
+        "missed_by_both_k500": true,
+        "missed_by_both_k100": true
+      },
+      {
+        "time": 139951,
+        "elapsed_hour": 38,
+        "amount": 723.21,
+        "burst_id": 5,
+        "burst_size": 3,
+        "rank": {
+          "LR-10": 11,
+          "HGB-14": 21
+        },
+        "calibrated_probability": {
+          "LR-10": 0.98930544152508,
+          "HGB-14": 0.8526313672399812
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 140293,
+        "elapsed_hour": 38,
+        "amount": 0.77,
+        "burst_id": 6,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 49,
+          "HGB-14": 52
+        },
+        "calibrated_probability": {
+          "LR-10": 0.12243550978630521,
+          "HGB-14": 0.07671544826327287
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 140308,
+        "elapsed_hour": 38,
+        "amount": 592.9,
+        "burst_id": 6,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 30,
+          "HGB-14": 16
+        },
+        "calibrated_probability": {
+          "LR-10": 0.8120283500864438,
+          "HGB-14": 0.9166701711979107
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 141320,
+        "elapsed_hour": 39,
+        "amount": 195.66,
+        "burst_id": 7,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 37,
+          "HGB-14": 23
+        },
+        "calibrated_probability": {
+          "LR-10": 0.5675170203675295,
+          "HGB-14": 0.8321937301959642
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 141565,
+        "elapsed_hour": 39,
+        "amount": 4.49,
+        "burst_id": 7,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 21858,
+          "HGB-14": 32376
+        },
+        "calibrated_probability": {
+          "LR-10": 0.00010331503550865744,
+          "HGB-14": 5.584424749223567e-05
+        },
+        "missed_by_both_k500": true,
+        "missed_by_both_k100": true
+      },
+      {
+        "time": 141925,
+        "elapsed_hour": 39,
+        "amount": 0.76,
+        "burst_id": 8,
+        "burst_size": 1,
+        "rank": {
+          "LR-10": 93,
+          "HGB-14": 55
+        },
+        "calibrated_probability": {
+          "LR-10": 0.007031796159121529,
+          "HGB-14": 0.07012773061326998
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 142280,
+        "elapsed_hour": 39,
+        "amount": 324.59,
+        "burst_id": 9,
+        "burst_size": 3,
+        "rank": {
+          "LR-10": 44,
+          "HGB-14": 43
+        },
+        "calibrated_probability": {
+          "LR-10": 0.2665170704185904,
+          "HGB-14": 0.24823043971455266
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 142394,
+        "elapsed_hour": 39,
+        "amount": 320.01,
+        "burst_id": 9,
+        "burst_size": 3,
+        "rank": {
+          "LR-10": 12,
+          "HGB-14": 13
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9879632047821956,
+          "HGB-14": 0.9243663944367476
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 142409,
+        "elapsed_hour": 39,
+        "amount": 2.0,
+        "burst_id": 9,
+        "burst_size": 3,
+        "rank": {
+          "LR-10": 35,
+          "HGB-14": 44
+        },
+        "calibrated_probability": {
+          "LR-10": 0.5927688393629019,
+          "HGB-14": 0.22881061477740636
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 142840,
+        "elapsed_hour": 39,
+        "amount": 144.8,
+        "burst_id": 10,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 31,
+          "HGB-14": 14
+        },
+        "calibrated_probability": {
+          "LR-10": 0.7733583018387304,
+          "HGB-14": 0.9234420745245177
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 142961,
+        "elapsed_hour": 39,
+        "amount": 0.0,
+        "burst_id": 10,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 4271,
+          "HGB-14": 3683
+        },
+        "calibrated_probability": {
+          "LR-10": 0.00039611026832213326,
+          "HGB-14": 0.00036344040277960506
+        },
+        "missed_by_both_k500": true,
+        "missed_by_both_k100": true
+      },
+      {
+        "time": 143354,
+        "elapsed_hour": 39,
+        "amount": 1.0,
+        "burst_id": 11,
+        "burst_size": 4,
+        "rank": {
+          "LR-10": 26,
+          "HGB-14": 2
+        },
+        "calibrated_probability": {
+          "LR-10": 0.8959939830811227,
+          "HGB-14": 0.9684274889305352
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 143434,
+        "elapsed_hour": 39,
+        "amount": 1.0,
+        "burst_id": 11,
+        "burst_size": 4,
+        "rank": {
+          "LR-10": 4,
+          "HGB-14": 5
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9980720883734618,
+          "HGB-14": 0.958462871725435
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 143438,
+        "elapsed_hour": 39,
+        "amount": 8.9,
+        "burst_id": 11,
+        "burst_size": 4,
+        "rank": {
+          "LR-10": 33,
+          "HGB-14": 29
+        },
+        "calibrated_probability": {
+          "LR-10": 0.7267112685009146,
+          "HGB-14": 0.7951993596928469
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 143456,
+        "elapsed_hour": 39,
+        "amount": 1.0,
+        "burst_id": 11,
+        "burst_size": 4,
+        "rank": {
+          "LR-10": 5,
+          "HGB-14": 1
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9977064130443163,
+          "HGB-14": 0.9805458902138358
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 144808,
+        "elapsed_hour": 40,
+        "amount": 667.55,
+        "burst_id": 12,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 9,
+          "HGB-14": 3
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9913645056124439,
+          "HGB-14": 0.9654406986344347
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 144839,
+        "elapsed_hour": 40,
+        "amount": 0.0,
+        "burst_id": 12,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 21,
+          "HGB-14": 24
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9447751545883929,
+          "HGB-14": 0.8307675640084499
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 146022,
+        "elapsed_hour": 40,
+        "amount": 1.18,
+        "burst_id": 13,
+        "burst_size": 4,
+        "rank": {
+          "LR-10": 6,
+          "HGB-14": 9
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9974902184489217,
+          "HGB-14": 0.9345883658737483
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 146026,
+        "elapsed_hour": 40,
+        "amount": 2.22,
+        "burst_id": 13,
+        "burst_size": 4,
+        "rank": {
+          "LR-10": 65,
+          "HGB-14": 50
+        },
+        "calibrated_probability": {
+          "LR-10": 0.02267216537702649,
+          "HGB-14": 0.0889762729641016
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 146179,
+        "elapsed_hour": 40,
+        "amount": 0.77,
+        "burst_id": 13,
+        "burst_size": 4,
+        "rank": {
+          "LR-10": 3,
+          "HGB-14": 27
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9994881772384065,
+          "HGB-14": 0.8093324776190409
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 146344,
+        "elapsed_hour": 40,
+        "amount": 94.82,
+        "burst_id": 13,
+        "burst_size": 4,
+        "rank": {
+          "LR-10": 20,
+          "HGB-14": 19
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9659341339621388,
+          "HGB-14": 0.8808254083567972
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 146998,
+        "elapsed_hour": 40,
+        "amount": 8.0,
+        "burst_id": 14,
+        "burst_size": 1,
+        "rank": {
+          "LR-10": 122,
+          "HGB-14": 112
+        },
+        "calibrated_probability": {
+          "LR-10": 0.004053852042739998,
+          "HGB-14": 0.005816655327164911
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": true
+      },
+      {
+        "time": 147501,
+        "elapsed_hour": 40,
+        "amount": 996.27,
+        "burst_id": 15,
+        "burst_size": 1,
+        "rank": {
+          "LR-10": 38,
+          "HGB-14": 51
+        },
+        "calibrated_probability": {
+          "LR-10": 0.3949682462433144,
+          "HGB-14": 0.08598762800266083
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 148028,
+        "elapsed_hour": 41,
+        "amount": 0.0,
+        "burst_id": 16,
+        "burst_size": 4,
+        "rank": {
+          "LR-10": 1,
+          "HGB-14": 26
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9998505698512175,
+          "HGB-14": 0.8121947169155697
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 148053,
+        "elapsed_hour": 41,
+        "amount": 1.59,
+        "burst_id": 16,
+        "burst_size": 4,
+        "rank": {
+          "LR-10": 24,
+          "HGB-14": 30
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9191395846413066,
+          "HGB-14": 0.7840904908040539
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 148053,
+        "elapsed_hour": 41,
+        "amount": 1.59,
+        "burst_id": 16,
+        "burst_size": 4,
+        "rank": {
+          "LR-10": 25,
+          "HGB-14": 31
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9191395846413066,
+          "HGB-14": 0.7840904908040539
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 148074,
+        "elapsed_hour": 41,
+        "amount": 0.0,
+        "burst_id": 16,
+        "burst_size": 4,
+        "rank": {
+          "LR-10": 32,
+          "HGB-14": 33
+        },
+        "calibrated_probability": {
+          "LR-10": 0.7723668602675599,
+          "HGB-14": 0.7656641958089451
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 148468,
+        "elapsed_hour": 41,
+        "amount": 0.76,
+        "burst_id": 17,
+        "burst_size": 3,
+        "rank": {
+          "LR-10": 14,
+          "HGB-14": 25
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9837205158067096,
+          "HGB-14": 0.8275643523678105
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 148476,
+        "elapsed_hour": 41,
+        "amount": 0.76,
+        "burst_id": 17,
+        "burst_size": 3,
+        "rank": {
+          "LR-10": 7,
+          "HGB-14": 39
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9948158410956951,
+          "HGB-14": 0.32807783473270263
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 148479,
+        "elapsed_hour": 41,
+        "amount": 122.68,
+        "burst_id": 17,
+        "burst_size": 3,
+        "rank": {
+          "LR-10": 10,
+          "HGB-14": 17
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9898057853821026,
+          "HGB-14": 0.9071879908761769
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 149096,
+        "elapsed_hour": 41,
+        "amount": 0.0,
+        "burst_id": 18,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 19,
+          "HGB-14": 15
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9747015695047593,
+          "HGB-14": 0.918212262925214
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 149236,
+        "elapsed_hour": 41,
+        "amount": 1.0,
+        "burst_id": 18,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 63,
+          "HGB-14": 36
+        },
+        "calibrated_probability": {
+          "LR-10": 0.025610801277620308,
+          "HGB-14": 0.6222413118257105
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 149582,
+        "elapsed_hour": 41,
+        "amount": 1.1,
+        "burst_id": 19,
+        "burst_size": 3,
+        "rank": {
+          "LR-10": 2,
+          "HGB-14": 20
+        },
+        "calibrated_probability": {
+          "LR-10": 0.999669516271652,
+          "HGB-14": 0.8580019510509499
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 149640,
+        "elapsed_hour": 41,
+        "amount": 2.0,
+        "burst_id": 19,
+        "burst_size": 3,
+        "rank": {
+          "LR-10": 36,
+          "HGB-14": 11
+        },
+        "calibrated_probability": {
+          "LR-10": 0.5918294349041645,
+          "HGB-14": 0.9319866953228281
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 149676,
+        "elapsed_hour": 41,
+        "amount": 17.39,
+        "burst_id": 19,
+        "burst_size": 3,
+        "rank": {
+          "LR-10": 411,
+          "HGB-14": 104
+        },
+        "calibrated_probability": {
+          "LR-10": 0.0014756079717688682,
+          "HGB-14": 0.0064156874409087485
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": true
+      },
+      {
+        "time": 150138,
+        "elapsed_hour": 41,
+        "amount": 50.0,
+        "burst_id": 20,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 41,
+          "HGB-14": 18
+        },
+        "calibrated_probability": {
+          "LR-10": 0.29625300327101584,
+          "HGB-14": 0.9063209349725282
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 150139,
+        "elapsed_hour": 41,
+        "amount": 237.26,
+        "burst_id": 20,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 87,
+          "HGB-14": 113
+        },
+        "calibrated_probability": {
+          "LR-10": 0.007435315317790372,
+          "HGB-14": 0.005783693737718806
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 150494,
+        "elapsed_hour": 41,
+        "amount": 1.0,
+        "burst_id": 21,
+        "burst_size": 1,
+        "rank": {
+          "LR-10": 74,
+          "HGB-14": 69
+        },
+        "calibrated_probability": {
+          "LR-10": 0.012686121211633965,
+          "HGB-14": 0.024634349898228537
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 150949,
+        "elapsed_hour": 41,
+        "amount": 9.29,
+        "burst_id": 22,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 45,
+          "HGB-14": 40
+        },
+        "calibrated_probability": {
+          "LR-10": 0.24046199523945722,
+          "HGB-14": 0.3084916217380271
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      },
+      {
+        "time": 151029,
+        "elapsed_hour": 41,
+        "amount": 10.7,
+        "burst_id": 22,
+        "burst_size": 2,
+        "rank": {
+          "LR-10": 22,
+          "HGB-14": 7
+        },
+        "calibrated_probability": {
+          "LR-10": 0.9380668786957792,
+          "HGB-14": 0.9487455051306405
+        },
+        "missed_by_both_k500": false,
+        "missed_by_both_k100": false
+      }
+    ]
+  },
+  "data_note": {
+    "evidence_class": "observed_dataset",
+    "burst_hour": 42,
+    "statement": "Time is elapsed seconds since the first transaction; the elapsed hour is not a clock hour"
+  },
+  "limitations": [
+    "post-hoc: the groups were defined after the test results were seen",
+    "small counts: any pattern is anecdotal and is not generalized",
+    "no model, threshold or feature change is proposed or evaluated here"
+  ],
+  "protected_files_unchanged": {
+    "reports/phase5b5_run_lock.json": "34b21796c037af3783f200fdeab7eca0526248becd564d51c61147e90a56626e",
+    "reports/phase5_freeze_manifest.json": "00f6766142b1070af40fc92ed544b67df5287bf4323a8452159416ac06de6902",
+    "reports/phase5_final_test_results.json": "0961bd9d6d29632634e1a84f2e9d4d9d29e96455960b6124c147afa989cdd8e9",
+    "reports/phase5b5_label_free_stage.json": "54af42f453a68deb758af16cabebb1c6e505d5bee5168499d0592a73179dd848"
+  }
+}
