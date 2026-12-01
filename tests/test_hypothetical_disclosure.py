@@ -41,6 +41,7 @@ CHECKED_DOCUMENTS = (
     DOCS / "FINAL_REPORT.md",
     DOCS / "reports" / "PHASE_5B_3_REPORT.md",
     DOCS / "reports" / "PHASE_5B_4_REPORT.md",
+    DOCS / "reports" / "PHASE_5B_5_REPORT.md",
 )
 #: Written before the requirement and preserved unchanged (mentor: "preserve historical reports").
 HISTORICAL = (

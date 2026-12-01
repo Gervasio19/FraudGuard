@@ -1,0 +1,830 @@
+{
+  "stage": "label-free (decision D3): computed from test scores, Time and file position only; no test label was read before this file was written and hashed",
+  "manifest_blob_sha256": "00f6766142b1070af40fc92ed544b67df5287bf4323a8452159416ac06de6902",
+  "test_period": {
+    "evidence_class": "observed_dataset",
+    "time": [
+      151329,
+      172792
+    ],
+    "hours": 5.9622222222222225,
+    "n_rows": 42721,
+    "observed_first_and_last_time": [
+      151329,
+      172792
+    ],
+    "elapsed_hour_values": [
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ]
+  },
+  "models": {
+    "evidence_class": "model_generated",
+    "LR-10": {
+      "family": "logistic_regression",
+      "score_diagnostics": {
+        "n_scores": 42721,
+        "n_unique": 41797,
+        "n_rows_in_tied_groups": 1546,
+        "n_equal_to_1": 0,
+        "max": 52.57845256827899,
+        "min": -29.912237899298006
+      },
+      "test_k_derived_edges": [
+        {
+          "k": 25,
+          "score_at_k": 19.187518158867128
+        },
+        {
+          "k": 50,
+          "score_at_k": 9.506555516705196
+        },
+        {
+          "k": 100,
+          "score_at_k": 3.7643397782512538
+        },
+        {
+          "k": 250,
+          "score_at_k": 2.101249265217555
+        },
+        {
+          "k": 500,
+          "score_at_k": 1.2970545554775064
+        }
+      ],
+      "fixed_k_reviewed_sets": [
+        {
+          "k": 25,
+          "positions_sha256": "c4519a421e90e2aa6903d6ad6d3c0eff0649c42b0993e1d89bfd92bae972f4c4"
+        },
+        {
+          "k": 50,
+          "positions_sha256": "1816e2e5c9bd294f828308820b9e42d1f6c0186c5f83cfe68af835730d318066"
+        },
+        {
+          "k": 100,
+          "positions_sha256": "8582cf0a466c700c0fac9c633d2156688d7779ae0693e4387caa29c87112b9e2"
+        },
+        {
+          "k": 250,
+          "positions_sha256": "d7fb5db578f6fd96e80767486cbd928430cefcfbab150883b55b174060c60c38"
+        },
+        {
+          "k": 500,
+          "positions_sha256": "e929d33d75f3fae2e689cefd4867108a005115b1c9118df1bcbfa6814ee1636b"
+        }
+      ],
+      "empirical_threshold_alert_sets": {
+        "evidence_class": "simulated_outcome",
+        "hypothetical": true,
+        "disclosure": "HYPOTHETICAL: assumed scenario inputs and simulated outcomes, not observed real-world facts. No real investigation cost, financial loss or operational capacity was provided; nothing here is an actual business outcome or saving.",
+        "by_R": [
+          {
+            "R": 5.0,
+            "threshold_decision_function": 10.553163408562325,
+            "review_none": false,
+            "alerts": 38,
+            "alerts_per_hour": 6.3734625419306745,
+            "positions_sha256": "f1ba41f1cb2201ee4be69093d10934c86d900f38c0c021e0d1bd5b93ef613cb9"
+          },
+          {
+            "R": 10.0,
+            "threshold_decision_function": 4.745423680843034,
+            "review_none": false,
+            "alerts": 84,
+            "alerts_per_hour": 14.088706671636228,
+            "positions_sha256": "f2f19ecb71dcaf9e053e429624ad519c4d202a008d27b95585f61d5dc226eafc"
+          },
+          {
+            "R": 20.0,
+            "threshold_decision_function": 4.745423680843034,
+            "review_none": false,
+            "alerts": 84,
+            "alerts_per_hour": 14.088706671636228,
+            "positions_sha256": "f2f19ecb71dcaf9e053e429624ad519c4d202a008d27b95585f61d5dc226eafc"
+          },
+          {
+            "R": 50.0,
+            "threshold_decision_function": 3.66642966139437,
+            "review_none": false,
+            "alerts": 101,
+            "alerts_per_hour": 16.939992545657844,
+            "positions_sha256": "90b142cce46a4f754a8d225ef97b9ca19cfeeb69a7ee1bed14cda7a88a996ef5"
+          },
+          {
+            "R": 100.0,
+            "threshold_decision_function": 2.8650978246449026,
+            "review_none": false,
+            "alerts": 147,
+            "alerts_per_hour": 24.655236675363398,
+            "positions_sha256": "bd596105cebd5ce675c42491f0d5f2e7086416862ce0f58cfdeabb3a68222b9f"
+          },
+          {
+            "R": 200.0,
+            "threshold_decision_function": 2.8650978246449026,
+            "review_none": false,
+            "alerts": 147,
+            "alerts_per_hour": 24.655236675363398,
+            "positions_sha256": "bd596105cebd5ce675c42491f0d5f2e7086416862ce0f58cfdeabb3a68222b9f"
+          },
+          {
+            "R": 500.0,
+            "threshold_decision_function": 1.692288976084844,
+            "review_none": false,
+            "alerts": 338,
+            "alerts_per_hour": 56.69027208348863,
+            "positions_sha256": "95847a23ad522884c1da873c6051a1b631827a9cdce6ac374b96d23cd2848a35"
+          }
+        ]
+      },
+      "bayes_threshold_alert_sets": {
+        "evidence_class": "simulated_outcome",
+        "hypothetical": true,
+        "disclosure": "HYPOTHETICAL: assumed scenario inputs and simulated outcomes, not observed real-world facts. No real investigation cost, financial loss or operational capacity was provided; nothing here is an actual business outcome or saving.",
+        "by_R": [
+          {
+            "R": 5.0,
+            "calibrated_logit_threshold": -1.3862943611198906,
+            "alerts": 34,
+            "alerts_per_hour": 5.702571748043235,
+            "positions_sha256": "6c0c5793b01504b572c5135cbdfe9c651b900cf0cc7b2ae3155f7ca04db6cf6c"
+          },
+          {
+            "R": 10.0,
+            "calibrated_logit_threshold": -2.197224577336219,
+            "alerts": 42,
+            "alerts_per_hour": 7.044353335818114,
+            "positions_sha256": "4e55d4907fbeef92fbfbdf208b6ddef3694a90d0f448ae9c525d850a3412c1a0"
+          },
+          {
+            "R": 20.0,
+            "calibrated_logit_threshold": -2.9444389791664403,
+            "alerts": 54,
+            "alerts_per_hour": 9.057025717480432,
+            "positions_sha256": "ad4b1a75f2d2a8a0605b04823d3b700187a35ac2797e04cd75b5bd7b3cc2dceb"
+          },
+          {
+            "R": 50.0,
+            "calibrated_logit_threshold": -3.8918202981106265,
+            "alerts": 61,
+            "alerts_per_hour": 10.231084606783451,
+            "positions_sha256": "0ebc75c88fd24c327047171a5730d73c7a741943fdf5ff193563d80de1bd980f"
+          },
+          {
+            "R": 100.0,
+            "calibrated_logit_threshold": -4.59511985013459,
+            "alerts": 73,
+            "alerts_per_hour": 12.243756988445769,
+            "positions_sha256": "3956c09f8beb99473e0bfc3208c1b43084258ecb4aa81cdce8997cf2ee9587f8"
+          },
+          {
+            "R": 200.0,
+            "calibrated_logit_threshold": -5.293304824724492,
+            "alerts": 92,
+            "alerts_per_hour": 15.430488259411106,
+            "positions_sha256": "5bbd170f58f505921eb75f6fabd0cb05f0f2f6f3fb9078f59fc23a55acd0378c"
+          },
+          {
+            "R": 500.0,
+            "calibrated_logit_threshold": -6.212606095751518,
+            "alerts": 213,
+            "alerts_per_hour": 35.724934774506146,
+            "positions_sha256": "124a92f527902b69893d585edb3fd3a33606b528e8e988caf32cc793abbb80c8"
+          }
+        ]
+      }
+    },
+    "HGB-14": {
+      "family": "hist_gradient_boosting",
+      "score_diagnostics": {
+        "n_scores": 42721,
+        "n_unique": 40761,
+        "n_rows_in_tied_groups": 3154,
+        "n_equal_to_1": 0,
+        "max": 14.55665208480469,
+        "min": -18.841294414542073
+      },
+      "test_k_derived_edges": [
+        {
+          "k": 25,
+          "score_at_k": 10.430389721258681
+        },
+        {
+          "k": 50,
+          "score_at_k": 0.9557196837518183
+        },
+        {
+          "k": 100,
+          "score_at_k": -4.285214205779508
+        },
+        {
+          "k": 250,
+          "score_at_k": -6.660207015278445
+        },
+        {
+          "k": 500,
+          "score_at_k": -7.625311196212336
+        }
+      ],
+      "fixed_k_reviewed_sets": [
+        {
+          "k": 25,
+          "positions_sha256": "fa5832395d6ba084620e9666835e0d2e3078299eddf6eacc57dc2ce146f01102"
+        },
+        {
+          "k": 50,
+          "positions_sha256": "bb12f82d5a2ddff5f635866aaef42cd026e1111330ff048322e9e4b7fd0a0d30"
+        },
+        {
+          "k": 100,
+          "positions_sha256": "4fdacf7ae3f7168a7c0c8a183f530b239fdab93dada5420357c7279908142f67"
+        },
+        {
+          "k": 250,
+          "positions_sha256": "8cbf4a7f18b423689c92e7e9b80fc99ba34b0106ce70521324e100d0fed9cb6a"
+        },
+        {
+          "k": 500,
+          "positions_sha256": "fafe5a909b07e10c8209d2338361e05186a11d5eda51eaf39bb2ab754d3ed9d3"
+        }
+      ],
+      "empirical_threshold_alert_sets": {
+        "evidence_class": "simulated_outcome",
+        "hypothetical": true,
+        "disclosure": "HYPOTHETICAL: assumed scenario inputs and simulated outcomes, not observed real-world facts. No real investigation cost, financial loss or operational capacity was provided; nothing here is an actual business outcome or saving.",
+        "by_R": [
+          {
+            "R": 5.0,
+            "threshold_decision_function": 1.2582938601300853,
+            "review_none": false,
+            "alerts": 47,
+            "alerts_per_hour": 7.882966828177413,
+            "positions_sha256": "f988bbbe486ffd8885001de906c6f76592e35997275db618a6cb3a84b51dcfcd"
+          },
+          {
+            "R": 10.0,
+            "threshold_decision_function": 1.2582938601300853,
+            "review_none": false,
+            "alerts": 47,
+            "alerts_per_hour": 7.882966828177413,
+            "positions_sha256": "f988bbbe486ffd8885001de906c6f76592e35997275db618a6cb3a84b51dcfcd"
+          },
+          {
+            "R": 20.0,
+            "threshold_decision_function": -4.293754631617178,
+            "review_none": false,
+            "alerts": 100,
+            "alerts_per_hour": 16.772269847185985,
+            "positions_sha256": "4fdacf7ae3f7168a7c0c8a183f530b239fdab93dada5420357c7279908142f67"
+          },
+          {
+            "R": 50.0,
+            "threshold_decision_function": -4.293754631617178,
+            "review_none": false,
+            "alerts": 100,
+            "alerts_per_hour": 16.772269847185985,
+            "positions_sha256": "4fdacf7ae3f7168a7c0c8a183f530b239fdab93dada5420357c7279908142f67"
+          },
+          {
+            "R": 100.0,
+            "threshold_decision_function": -4.293754631617178,
+            "review_none": false,
+            "alerts": 100,
+            "alerts_per_hour": 16.772269847185985,
+            "positions_sha256": "4fdacf7ae3f7168a7c0c8a183f530b239fdab93dada5420357c7279908142f67"
+          },
+          {
+            "R": 200.0,
+            "threshold_decision_function": -6.27070097452064,
+            "review_none": false,
+            "alerts": 198,
+            "alerts_per_hour": 33.20909429742825,
+            "positions_sha256": "e52f3bcd99016cb6068fcee9e63d2c5f8d5f90fe455f2f3aa90f17ccfa08f511"
+          },
+          {
+            "R": 500.0,
+            "threshold_decision_function": -6.27070097452064,
+            "review_none": false,
+            "alerts": 198,
+            "alerts_per_hour": 33.20909429742825,
+            "positions_sha256": "e52f3bcd99016cb6068fcee9e63d2c5f8d5f90fe455f2f3aa90f17ccfa08f511"
+          }
+        ]
+      },
+      "bayes_threshold_alert_sets": {
+        "evidence_class": "simulated_outcome",
+        "hypothetical": true,
+        "disclosure": "HYPOTHETICAL: assumed scenario inputs and simulated outcomes, not observed real-world facts. No real investigation cost, financial loss or operational capacity was provided; nothing here is an actual business outcome or saving.",
+        "by_R": [
+          {
+            "R": 5.0,
+            "calibrated_logit_threshold": -1.3862943611198906,
+            "alerts": 42,
+            "alerts_per_hour": 7.044353335818114,
+            "positions_sha256": "4d19fc9fa712586f3c68eaab1e79684f0500c10d892f677ccfc88626835c8e05"
+          },
+          {
+            "R": 10.0,
+            "calibrated_logit_threshold": -2.197224577336219,
+            "alerts": 45,
+            "alerts_per_hour": 7.547521431233693,
+            "positions_sha256": "905359891c4c7ed8442960b5e60cc1db4c58409d96173459299f2c0c444fa1d0"
+          },
+          {
+            "R": 20.0,
+            "calibrated_logit_threshold": -2.9444389791664403,
+            "alerts": 53,
+            "alerts_per_hour": 8.889303019008572,
+            "positions_sha256": "d008ea9e6637fd5d0388218736a030c95ae587dda5a4d16a9e561c7233d0ccb5"
+          },
+          {
+            "R": 50.0,
+            "calibrated_logit_threshold": -3.8918202981106265,
+            "alerts": 63,
+            "alerts_per_hour": 10.56653000372717,
+            "positions_sha256": "f4d2bc761c011f7778d2d760674109ef4786db0601fedc9a73b4ff121546ff28"
+          },
+          {
+            "R": 100.0,
+            "calibrated_logit_threshold": -4.59511985013459,
+            "alerts": 79,
+            "alerts_per_hour": 13.250093179276929,
+            "positions_sha256": "98e2f2fd8197d811ae7f59013259c4d414c5508e7b6abfbd535c029dfe556f7f"
+          },
+          {
+            "R": 200.0,
+            "calibrated_logit_threshold": -5.293304824724492,
+            "alerts": 107,
+            "alerts_per_hour": 17.946328736489004,
+            "positions_sha256": "555e855144a4dd8b729c862f2000668fc10b3940a087757cb80f1f9a356f9301"
+          },
+          {
+            "R": 500.0,
+            "calibrated_logit_threshold": -6.212606095751518,
+            "alerts": 234,
+            "alerts_per_hour": 39.2471114424152,
+            "positions_sha256": "fa4265aa8404083212736a67257099876859fada6b3186422370a1e45c46a490"
+          }
+        ]
+      }
+    }
+  },
+  "queue_reviewed_sets": {
+    "evidence_class": "simulated_outcome",
+    "hypothetical": true,
+    "disclosure": "HYPOTHETICAL: assumed scenario inputs and simulated outcomes, not observed real-world facts. No real investigation cost, financial loss or operational capacity was provided; nothing here is an actual business outcome or saving.",
+    "scenarios": [
+      {
+        "queue_capacity_per_hour": 5,
+        "sla_hours": 1,
+        "by_model": {
+          "LR-10": {
+            "n_slots": 29,
+            "n_reviewed": 29,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "5df2745eee5a6f3d70c66fad53e203ae55ad3716fc1607a4a98bce6e12c32451",
+            "drain_reviewed_positions_sha256": "6835fccab4c7cbbe35e16ceb8ee4050848a8bafba98636953dc3053543da9bcc"
+          },
+          "HGB-14": {
+            "n_slots": 29,
+            "n_reviewed": 29,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "df51d1f98d4b7ddccbf5adf5ad0a43b494d37a16c631b4d792ac61a3189aa60e",
+            "drain_reviewed_positions_sha256": "87b63e0e2aa9f0c364111a60d0b2be51d3c883e871812273697617e12afd7d67"
+          }
+        }
+      },
+      {
+        "queue_capacity_per_hour": 5,
+        "sla_hours": 2,
+        "by_model": {
+          "LR-10": {
+            "n_slots": 29,
+            "n_reviewed": 29,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "980f9052071bec68addf8eaa58322e1c7b8584f8c179ecdcb8af9d51ddcf491e",
+            "drain_reviewed_positions_sha256": "55b2432d444a6704790aedeaf2743183b431fefa35d94f02eec6b9fe377d24f6"
+          },
+          "HGB-14": {
+            "n_slots": 29,
+            "n_reviewed": 29,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "941567827102db7ea9f0600609d8bb3c5b69a084ee5018b222c56b476ca64dd9",
+            "drain_reviewed_positions_sha256": "885b6a92877066a6232adfaa232d36c95c3e9d7dfb3a0392ae8ac1bb88082f6c"
+          }
+        }
+      },
+      {
+        "queue_capacity_per_hour": 5,
+        "sla_hours": 4,
+        "by_model": {
+          "LR-10": {
+            "n_slots": 29,
+            "n_reviewed": 29,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "cdc799d1147a80dd3e06076465e9ceb22e544ea863410b3a66e2524fb67b08e6",
+            "drain_reviewed_positions_sha256": "d2a417685e06e4079a5d36b2f29e7a8d73399238a5de53aedebf169b1119aabf"
+          },
+          "HGB-14": {
+            "n_slots": 29,
+            "n_reviewed": 29,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "e596031a0f4de1179262f8600fd8ac8f4d99400f47c3cc88e8bce33fcd4eb5bc",
+            "drain_reviewed_positions_sha256": "d01c82ceced56328d74de346e36cc98d137a1c9ff8c8e9610c79bd09cf807c77"
+          }
+        }
+      },
+      {
+        "queue_capacity_per_hour": 10,
+        "sla_hours": 1,
+        "by_model": {
+          "LR-10": {
+            "n_slots": 59,
+            "n_reviewed": 59,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "c6a000619379ea9d084cd17b9f4900c1f58ecc7714eedeb2a74fa43cf14b6860",
+            "drain_reviewed_positions_sha256": "a873f44523110f9884bed3801ef730b7048efef607cd14fa66cb45bff6ef33e2"
+          },
+          "HGB-14": {
+            "n_slots": 59,
+            "n_reviewed": 59,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "bc87ad39271bc32ef9aec709fb143f99abaaac70cd5a45e07b1828623745f05d",
+            "drain_reviewed_positions_sha256": "3f969d0cdc7e1df17c2bac6e63b576a965d55b544a6c7efdc7ff844db62406e1"
+          }
+        }
+      },
+      {
+        "queue_capacity_per_hour": 10,
+        "sla_hours": 2,
+        "by_model": {
+          "LR-10": {
+            "n_slots": 59,
+            "n_reviewed": 59,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "2edc6d94d180cb6da3a543eb35354468d2a50b9372922ca744f2c605346e7ec2",
+            "drain_reviewed_positions_sha256": "e0acddc696c0b249e0b6eda88fb87ec0b4f791299ad4716d490984e317a55d5f"
+          },
+          "HGB-14": {
+            "n_slots": 59,
+            "n_reviewed": 59,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "988402281e653788b0c69d9f8bdc0777b850e523868151df35073a7786a4faf7",
+            "drain_reviewed_positions_sha256": "8c43e08f056061570433d8103580e7d84472bc9162e033fa55ddb6f11223564e"
+          }
+        }
+      },
+      {
+        "queue_capacity_per_hour": 10,
+        "sla_hours": 4,
+        "by_model": {
+          "LR-10": {
+            "n_slots": 59,
+            "n_reviewed": 59,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "058c83a7e22e56f131c8bd1030ae787b80fa9f9d4a401c4702a63a5d098abd76",
+            "drain_reviewed_positions_sha256": "46484a1ca1817b8b6bdc0f4f3006bdf23bdb6fc1a7944649afe2b1ba3f95a1f8"
+          },
+          "HGB-14": {
+            "n_slots": 59,
+            "n_reviewed": 59,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "e7b33d17b22974c166fb5cfe7d9f746b87321c3e66021872c56df3094d0c8d4d",
+            "drain_reviewed_positions_sha256": "91dc52d72e151b2cad5e365d23f8c104d34384cafdf499b1eb4765f3e10a5f0a"
+          }
+        }
+      },
+      {
+        "queue_capacity_per_hour": 20,
+        "sla_hours": 1,
+        "by_model": {
+          "LR-10": {
+            "n_slots": 119,
+            "n_reviewed": 119,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "2dc963983a521f17d650ff03187b811ddabbca267cabe5410d33f2824f001c46",
+            "drain_reviewed_positions_sha256": "3179139bccadbae61c87dab9e155923eaf96b4c48de9da0f491ddcd178e3d177"
+          },
+          "HGB-14": {
+            "n_slots": 119,
+            "n_reviewed": 119,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "e9c7f6a842d22a0b7d50a333240518d0d97fc2593d1a05c244c04ba627fa356c",
+            "drain_reviewed_positions_sha256": "b7b1f61bf01b206ae597efa083c43fd816fbe03ad9a18068320a0cfbb8ee1041"
+          }
+        }
+      },
+      {
+        "queue_capacity_per_hour": 20,
+        "sla_hours": 2,
+        "by_model": {
+          "LR-10": {
+            "n_slots": 119,
+            "n_reviewed": 119,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "c9589a364075b010dcf54eb54af76c3f9af3f407b3835879fcfd891489efc17a",
+            "drain_reviewed_positions_sha256": "fa50f3cc144303e3dda0a84c9b1d7e9ca6a209bb1e0d03f962e303da135299ba"
+          },
+          "HGB-14": {
+            "n_slots": 119,
+            "n_reviewed": 119,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "fbf206340f6dba584cb2ba6fc5f571d4bf3f22d9a20fb42d2e9873f8d357046d",
+            "drain_reviewed_positions_sha256": "e5e2b34cc0ccf4877c4500a9a4148983184d78936d2999970c06638ec9a25b73"
+          }
+        }
+      },
+      {
+        "queue_capacity_per_hour": 20,
+        "sla_hours": 4,
+        "by_model": {
+          "LR-10": {
+            "n_slots": 119,
+            "n_reviewed": 119,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "563d9eae81890f5492fbc4f79c61fc32db6f677865ce2569acf9e72a32d0aa9a",
+            "drain_reviewed_positions_sha256": "1701dba44eeb5af1fd9bb2a0b353edff8846479394ee2c00ab2a9a10e365e6e6"
+          },
+          "HGB-14": {
+            "n_slots": 119,
+            "n_reviewed": 119,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "d053601e00c61cd0f097e95f61f3b8b38dd8fad68d085da3b0ddcf8d259b5254",
+            "drain_reviewed_positions_sha256": "ecdafc1a8ad8fa4cdbc5267c6e573a99e64f55d7f5e236142f08633ac4e8bd47"
+          }
+        }
+      },
+      {
+        "queue_capacity_per_hour": 50,
+        "sla_hours": 1,
+        "by_model": {
+          "LR-10": {
+            "n_slots": 298,
+            "n_reviewed": 298,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "fa135862a0826b3d21d8d416cdb7d1a4dcb753e15380763c88b612429e7a27f2",
+            "drain_reviewed_positions_sha256": "dff5996748667c99c195792dbfd45e9a95b3a99f9b256946cda2e2a1f6883054"
+          },
+          "HGB-14": {
+            "n_slots": 298,
+            "n_reviewed": 298,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "84d3b3a4a956a278c3bf8914c30f4f85ea5c9bc9f1d69f83f6f775f7ab9f74a5",
+            "drain_reviewed_positions_sha256": "d1e86e1f086b838515e242f400759b7bec83fcbfdad22860c2fd8ca17879cf82"
+          }
+        }
+      },
+      {
+        "queue_capacity_per_hour": 50,
+        "sla_hours": 2,
+        "by_model": {
+          "LR-10": {
+            "n_slots": 298,
+            "n_reviewed": 298,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "ad632fee44c5c8c2d848c6833a958a5ffa5d09d4cf454a64fc71b70d792d7184",
+            "drain_reviewed_positions_sha256": "1dbe62b368ee82a369444779ba7d0773e0bb0c8f5b85c0bf57677e6207b94f8b"
+          },
+          "HGB-14": {
+            "n_slots": 298,
+            "n_reviewed": 298,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "c8ac8255e80d2cbf2ec308f284aa264969d81476d4dd4523ea48c635f5e05971",
+            "drain_reviewed_positions_sha256": "d6b037b92f4903ba370f5917bd890217b8c04e9eb2fd53b47a571d275085f438"
+          }
+        }
+      },
+      {
+        "queue_capacity_per_hour": 50,
+        "sla_hours": 4,
+        "by_model": {
+          "LR-10": {
+            "n_slots": 298,
+            "n_reviewed": 298,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "fab8e278518a5996da8460496faa54588d1033ddf091ec6446530edfe5ef8e13",
+            "drain_reviewed_positions_sha256": "c12ed559ae38e4b0b063c178fcbc5dce2622129928f1394f90804f3110ba2060"
+          },
+          "HGB-14": {
+            "n_slots": 298,
+            "n_reviewed": 298,
+            "n_idle_slots": 0,
+            "reviewed_positions_sha256": "797950f36649be9f8327e672ba3122ee07884f082729630759c94936ee102c4d",
+            "drain_reviewed_positions_sha256": "ae9d077797d4459f0b18dc7a0b9deb625e4a2de61b77a527220ea497014a4d63"
+          }
+        }
+      }
+    ]
+  },
+  "cf1_alert_volume_drift": {
+    "evidence_class": "model_generated",
+    "what": "carry-forward check CF1 (descriptive, no cutoff): test alerts per hour at frozen validation thresholds against the validation alerts per hour",
+    "validation_duration_hours": 5.111111111111111,
+    "test_duration_hours": 5.9622222222222225,
+    "at_validation_score_at_k": {
+      "LR-10": [
+        {
+          "k": 25,
+          "validation_score_at_k": 19.12690796681026,
+          "validation_alerts": 25,
+          "validation_alerts_per_hour": 4.891304347826087,
+          "test_alerts": 25,
+          "test_alerts_per_hour": 4.193067461796496,
+          "test_positions_sha256": "c4519a421e90e2aa6903d6ad6d3c0eff0649c42b0993e1d89bfd92bae972f4c4",
+          "ratio_test_to_validation_alerts_per_hour": 0.8572493477450615
+        },
+        {
+          "k": 50,
+          "validation_score_at_k": 10.427297082288971,
+          "validation_alerts": 50,
+          "validation_alerts_per_hour": 9.782608695652174,
+          "test_alerts": 39,
+          "test_alerts_per_hour": 6.541185240402534,
+          "test_positions_sha256": "56c7da12ab7c96dce5a3110087414fd1e65369ecbbc31cfa46fd0f6f109b180e",
+          "ratio_test_to_validation_alerts_per_hour": 0.668654491241148
+        },
+        {
+          "k": 100,
+          "validation_score_at_k": 4.22654312419777,
+          "validation_alerts": 100,
+          "validation_alerts_per_hour": 19.565217391304348,
+          "test_alerts": 90,
+          "test_alerts_per_hour": 15.095042862467386,
+          "test_positions_sha256": "1a37e0454219f44dc5794f2521620ba1d1caa9a8b7f7cd71ed1dc1bd84ac7006",
+          "ratio_test_to_validation_alerts_per_hour": 0.7715244129705553
+        },
+        {
+          "k": 250,
+          "validation_score_at_k": 2.2561118743495796,
+          "validation_alerts": 250,
+          "validation_alerts_per_hour": 48.913043478260875,
+          "test_alerts": 219,
+          "test_alerts_per_hour": 36.73127096533731,
+          "test_positions_sha256": "abbb10958295093d55aae5d23f3f45cd26da38d595116ab96161d4ee623d74af",
+          "ratio_test_to_validation_alerts_per_hour": 0.7509504286246738
+        },
+        {
+          "k": 500,
+          "validation_score_at_k": 1.458359719735554,
+          "validation_alerts": 500,
+          "validation_alerts_per_hour": 97.82608695652175,
+          "test_alerts": 425,
+          "test_alerts_per_hour": 71.28214685054044,
+          "test_positions_sha256": "256dda08866ba9ceee791030bf00918a99db70f480fec1e017ae857b8d5fcd3c",
+          "ratio_test_to_validation_alerts_per_hour": 0.7286619455833022
+        }
+      ],
+      "HGB-14": [
+        {
+          "k": 25,
+          "validation_score_at_k": 10.25793154449998,
+          "validation_alerts": 25,
+          "validation_alerts_per_hour": 4.891304347826087,
+          "test_alerts": 27,
+          "test_alerts_per_hour": 4.528512858740216,
+          "test_positions_sha256": "139bed0efc95ed2a02d27d8138dbb5e4e42a51aab81dd53b7f775be5a5256250",
+          "ratio_test_to_validation_alerts_per_hour": 0.9258292955646664
+        },
+        {
+          "k": 50,
+          "validation_score_at_k": 1.81850731456533,
+          "validation_alerts": 50,
+          "validation_alerts_per_hour": 9.782608695652174,
+          "test_alerts": 46,
+          "test_alerts_per_hour": 7.715244129705553,
+          "test_positions_sha256": "ee4a563f156854dde523731aa54bc6c4347b494c0089341c52397ed12634e3b8",
+          "ratio_test_to_validation_alerts_per_hour": 0.7886693999254566
+        },
+        {
+          "k": 100,
+          "validation_score_at_k": -3.847051236932108,
+          "validation_alerts": 100,
+          "validation_alerts_per_hour": 19.565217391304348,
+          "test_alerts": 92,
+          "test_alerts_per_hour": 15.430488259411106,
+          "test_positions_sha256": "590ac01e4f81ffa5dd1b21ac38991d9cc38574f298b47f29701dd68a8e641c17",
+          "ratio_test_to_validation_alerts_per_hour": 0.7886693999254566
+        },
+        {
+          "k": 250,
+          "validation_score_at_k": -6.19856404185247,
+          "validation_alerts": 250,
+          "validation_alerts_per_hour": 48.913043478260875,
+          "test_alerts": 193,
+          "test_alerts_per_hour": 32.37048080506895,
+          "test_positions_sha256": "4ce45a25d41e8bdd36b77bfa3c1c6479134fa8af6280d60473d1c55ef6e20f7a",
+          "ratio_test_to_validation_alerts_per_hour": 0.6617964964591874
+        },
+        {
+          "k": 500,
+          "validation_score_at_k": -7.432691039954093,
+          "validation_alerts": 500,
+          "validation_alerts_per_hour": 97.82608695652175,
+          "test_alerts": 439,
+          "test_alerts_per_hour": 73.63026462914648,
+          "test_positions_sha256": "608152a28558a2cd8fac62a9ce5ffcc0ef7e5ba7cf769cc7f2d68f398d07be44",
+          "ratio_test_to_validation_alerts_per_hour": 0.752664927320164
+        }
+      ]
+    },
+    "at_frozen_empirical_cost_thresholds": {
+      "evidence_class": "simulated_outcome",
+      "hypothetical": true,
+      "disclosure": "HYPOTHETICAL: assumed scenario inputs and simulated outcomes, not observed real-world facts. No real investigation cost, financial loss or operational capacity was provided; nothing here is an actual business outcome or saving.",
+      "by_model": {
+        "LR-10": [
+          {
+            "R": 5.0,
+            "validation_alerts_per_hour": 9.58695652173913,
+            "test_alerts_per_hour": 6.3734625419306745,
+            "ratio_test_to_validation_alerts_per_hour": 0.664805616618619
+          },
+          {
+            "R": 10.0,
+            "validation_alerts_per_hour": 18.195652173913047,
+            "test_alerts_per_hour": 14.088706671636228,
+            "ratio_test_to_validation_alerts_per_hour": 0.7742897334471521
+          },
+          {
+            "R": 20.0,
+            "validation_alerts_per_hour": 18.195652173913047,
+            "test_alerts_per_hour": 14.088706671636228,
+            "ratio_test_to_validation_alerts_per_hour": 0.7742897334471521
+          },
+          {
+            "R": 50.0,
+            "validation_alerts_per_hour": 23.869565217391305,
+            "test_alerts_per_hour": 16.939992545657844,
+            "ratio_test_to_validation_alerts_per_hour": 0.7096900337889442
+          },
+          {
+            "R": 100.0,
+            "validation_alerts_per_hour": 34.82608695652174,
+            "test_alerts_per_hour": 24.655236675363398,
+            "ratio_test_to_validation_alerts_per_hour": 0.7079531130254159
+          },
+          {
+            "R": 200.0,
+            "validation_alerts_per_hour": 34.82608695652174,
+            "test_alerts_per_hour": 24.655236675363398,
+            "ratio_test_to_validation_alerts_per_hour": 0.7079531130254159
+          },
+          {
+            "R": 500.0,
+            "validation_alerts_per_hour": 80.41304347826087,
+            "test_alerts_per_hour": 56.69027208348863,
+            "ratio_test_to_validation_alerts_per_hour": 0.7049885146905858
+          }
+        ],
+        "HGB-14": [
+          {
+            "R": 5.0,
+            "validation_alerts_per_hour": 10.760869565217392,
+            "test_alerts_per_hour": 7.882966828177413,
+            "ratio_test_to_validation_alerts_per_hour": 0.7325585335275978
+          },
+          {
+            "R": 10.0,
+            "validation_alerts_per_hour": 10.760869565217392,
+            "test_alerts_per_hour": 7.882966828177413,
+            "ratio_test_to_validation_alerts_per_hour": 0.7325585335275978
+          },
+          {
+            "R": 20.0,
+            "validation_alerts_per_hour": 22.108695652173914,
+            "test_alerts_per_hour": 16.772269847185985,
+            "ratio_test_to_validation_alerts_per_hour": 0.758627741367311
+          },
+          {
+            "R": 50.0,
+            "validation_alerts_per_hour": 22.108695652173914,
+            "test_alerts_per_hour": 16.772269847185985,
+            "ratio_test_to_validation_alerts_per_hour": 0.758627741367311
+          },
+          {
+            "R": 100.0,
+            "validation_alerts_per_hour": 22.108695652173914,
+            "test_alerts_per_hour": 16.772269847185985,
+            "ratio_test_to_validation_alerts_per_hour": 0.758627741367311
+          },
+          {
+            "R": 200.0,
+            "validation_alerts_per_hour": 51.2608695652174,
+            "test_alerts_per_hour": 33.20909429742825,
+            "ratio_test_to_validation_alerts_per_hour": 0.6478449269218403
+          },
+          {
+            "R": 500.0,
+            "validation_alerts_per_hour": 51.2608695652174,
+            "test_alerts_per_hour": 33.20909429742825,
+            "ratio_test_to_validation_alerts_per_hour": 0.6478449269218403
+          }
+        ]
+      }
+    }
+  }
+}

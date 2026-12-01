@@ -1,0 +1,38 @@
+{
+  "lock_type": "fraudguard_phase5b5_run_lock",
+  "rule": "decision D12 (owner + mentor, 2026-12-01)",
+  "attempts": [
+    {
+      "attempt": 1,
+      "state": "completed",
+      "started_at_utc": "2026-12-01T14:31:10Z",
+      "markers": [
+        {
+          "state": "started",
+          "at_utc": "2026-12-01T14:31:10Z"
+        },
+        {
+          "state": "label_free_done",
+          "at_utc": "2026-12-01T14:31:23Z"
+        },
+        {
+          "state": "labels_joined",
+          "at_utc": "2026-12-01T14:31:23Z"
+        },
+        {
+          "state": "completed",
+          "at_utc": "2026-12-01T14:34:04Z"
+        }
+      ],
+      "kind": "first_attempt",
+      "head_commit": "d84c447e6effda21d8be6a6a17d390357b9761d7",
+      "manifest_blob_sha256": "00f6766142b1070af40fc92ed544b67df5287bf4323a8452159416ac06de6902",
+      "guarded_code_changed_since_code_commit": [],
+      "preserved_partial_outputs": [],
+      "label_free_sha256": "54af42f453a68deb758af16cabebb1c6e505d5bee5168499d0592a73179dd848",
+      "final_results_sha256": "0961bd9d6d29632634e1a84f2e9d4d9d29e96455960b6124c147afa989cdd8e9",
+      "completed_at_utc": "2026-12-01T14:34:04Z"
+    }
+  ],
+  "state": "completed"
+}
