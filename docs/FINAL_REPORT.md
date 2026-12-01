@@ -1,6 +1,8 @@
 # FraudGuard Final Report
 
-> **Status (2026-12-01): written in Phase 5C, mentor review pending.** It summarizes Phases 1–5. Every number comes from a committed result file and is tagged with its partition. `tests/test_delivery_consistency.py` checks the key figures against the JSON files.
+> **Status: COMPLETED — MENTOR APPROVED (2026-12-01).** Mentor findings: the documentation set is complete and consistent; the post-hoc analysis (Section 7) is correctly gated and labelled, and the pattern it shows (9 of 52 test frauds and 4 of 56 validation frauds scored as ordinary traffic) is a data/feature limitation, stated without generalisation.
+>
+> Written in Phase 5C. It summarizes Phases 1–5. Every number comes from a committed result file and is tagged with its partition. `tests/test_delivery_consistency.py` checks the key figures against the JSON files.
 > **Evidence classes.** Every table, figure and statement belongs to one of four classes: `observed_dataset` (counted from the data), `model_generated` (computed from fitted models and data), `assumed_scenario_input` and `simulated_outcome`. The last two are **hypothetical [H]**: capacities, SLAs, review minutes and the review-cost ratio R are assumed, not observed. Costs are in review units, never money. No hypothetical scenario here is an actual business outcome or saving.
 
 ## 1. Abstract
@@ -12,7 +14,7 @@ FraudGuard ranks card transactions by fraud risk on the public 2013 European car
 - block-bootstrap uncertainty;
 - a freeze manifest committed before the single test run.
 
-The champion, a balanced Logistic Regression (**LR-10**), reached a test average precision of **0.695** (95% CBB 15-min interval [0.497, 0.860]; test: 52 frauds, ~6 evening hours of one day, 2013 public dataset). It ranked 37 of the 52 test frauds into its top 50 alerts. A tuned HistGradientBoosting challenger (**HGB-14**) scored +0.053 higher, but every pre-registered interval for the difference contains 0. In practice the two models catch the same frauds within one or two. About 81% of the test frauds are reachable at any frozen alert volume; the rest score like ordinary traffic. Both calibrated models under-predict fraud: about 30% more frauds occurred than their probabilities predicted (O/E ≈ 1.3).
+The champion, a balanced Logistic Regression (**LR-10**), reached a test average precision of **0.695** (95% CBB 15-min interval [0.497, 0.860]; test: 52 frauds, ~6 evening hours of one day, 2013 public dataset). It ranked 37 of the 52 test frauds into its top 50 alerts. A tuned HistGradientBoosting challenger (**HGB-14**) scored +0.053 higher, but every pre-registered interval for the difference contains 0. In practice the two models catch the same frauds within one or two. Even at 500 alerts, both models caught at most about 81% of the test frauds (42–43 of 52); the rest score like ordinary traffic. Both calibrated models under-predict fraud: about 30% more frauds occurred than their probabilities predicted (O/E ≈ 1.3).
 
 ## 2. Problem and data [observed_dataset]
 
@@ -181,7 +183,7 @@ The thresholds were frozen on validation and applied unchanged to test.
 - **Features:** anonymized PCA components, fitted on the full two days.
 - **Hypothetical inputs:** every capacity, SLA, review time and cost ratio above is assumed [H].
 - **Prevalence:** a deployment would see a different prevalence and would need its own calibration check.
-- **Deployment would also need:** monitoring of alert volume and O/E, periodic recalibration, and a rule for when to retrain. These were not built here (no serving app; Phase 5C owner decision).
+- **Deployment would also need:** monitoring of alert volume and O/E, periodic recalibration, and a rule for when to retrain. These were not built here: there are no stored models or serving system. A read-only results dashboard is planned (Phase 5C-d).
 
 ## 7. Post-hoc analysis of frauds missed by both models
 

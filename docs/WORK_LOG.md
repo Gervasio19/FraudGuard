@@ -2,7 +2,8 @@
 
 ## Current status
 
-- **Current phase:** **Phase 5C (final portfolio delivery): TECHNICALLY COMPLETED — MENTOR REVIEW PENDING (2026-12-01).** Post-hoc missed-fraud analysis, figures and read-only verification in `c05ebe9`; documentation set and consistency test in the following commit (see `git log`). 529 tests. No frozen decision, result file or champion changed. See the Phase 5C session below.
+- **Current phase:** **Phase 5C (final portfolio delivery): COMPLETED — MENTOR APPROVED (2026-12-01).** Commits `c05ebe9` and `6a1436f`, plus the approval follow-up (README readability, revised context rule, status). 529 tests. No frozen decision, result file or champion changed. Next: the Phase 5C-d requirements plan (optional read-only results dashboard, approved by the owner as a follow-up); no dashboard code until the plan is approved. See the Phase 5C approval entry below.
+- *Previous status line (Phase 5C technical completion, `6a1436f`):* Phase 5C (final portfolio delivery): TECHNICALLY COMPLETED — MENTOR REVIEW PENDING (2026-12-01). *(Resolved: approved 2026-12-01.)*
 - *Previous status line (Phase 5B-5 approval):* Phase 5 — **Phase 5B-5 (protocol steps 9–11): COMPLETED — MENTOR APPROVED (2026-12-01).** The test partition is closed. Champion: **LR-10**. Next: the Phase 5C requirements discussion (final portfolio delivery). No Phase 5C work until it is approved. See the Phase 5B-5 approval entry below and `docs/reports/PHASE_5B_5_REPORT.md` (Section 7).
 - *Previous status line (5B-5c technical completion, `87b548c`):* Phase 5B-5 (freeze manifest, test-scope acknowledgment, final test evaluation; protocol steps 9–11): TECHNICALLY COMPLETED — MENTOR REVIEW PENDING (2026-12-01). *(Resolved: approved 2026-12-01.)* Code `ca103cf`; manifest `e270220`; acknowledgment `d84c447`; the single guarded test run completed on its first attempt (lock: started → label_free_done → labels_joined → completed; no deviation). Headline (final, test): LR-10 AP 0.695 [CBB 15 min 0.497–0.860]; P@50 0.74 / R@50 0.71, P@100 0.41 / R@100 0.79 (no ties); ΔAP HGB − LR +0.053, every CBB {10, 15, 30} interval contains 0. **Champion unchanged: LR-10.** 515/515 tests. See `docs/reports/PHASE_5B_5_REPORT.md`. Phase 5C not started.
 - *Previous status line (5B-5a + 5B-5b):* Phase 5 — **Phase 5B-5a + 5B-5b (guarded test runner and frozen manifest, protocol step 9): TECHNICALLY COMPLETED — MENTOR REVIEW PENDING (2026-12-01).** Code and synthetic tests in `ca103cf`; the frozen manifest `reports/phase5_freeze_manifest.json` records that code commit and is committed separately (see `git log`). 515/515 tests. **No test row has been scored or labelled.** Next, only after mentor review: the step-10 acknowledgment commit, then Phase 5B-5c (the single test run and the report), on a separate prompt.
@@ -24,6 +25,17 @@
 - **Phase 4:** Model Development & Evaluation, **complete and mentor-approved (2026-11-08)**. Phase 4a (chronological partitioning) is committed in `37d4521`. Phase 4b (baseline modeling) is committed in `4b5b94b`. **Phase 4c (threshold analysis and temporal stability) is approved and complete**, committed in `cffc32c`. The retrospective documentation remediation of Phases 1–4 is complete (see the sessions below). The Phase 1, Phase 2 and Phase 3 reports are committed. The Phase 4c completion work (common-reference comparison) and the Phase 4 retrospective report are committed in `1f510f7`.
 - **Key commits on branch `main`** (verified 2026-11-08): the Phase 1 remediation (`0459921`), the Phase 2 report (`9b52a8a`), the Phase 3 report (`ac178c3`), the Phase 4 completion (`1f510f7`, `Complete Phase 4 model development and evaluation`) and the Phase 5 design documentation (`a84f94a`, originally `4c463f4`, `docs: finalize approved Phase 5 design documentation`). Use `git log` for the current `HEAD`.
 - **Documentation set:** `README.md`, `docs/PROJECT_CONTEXT.md`, `docs/WORK_LOG.md`, `docs/TECHNICAL_DOCUMENTATION.md` (created in Phase 4b), and `docs/FINAL_REPORT.md` (a pending placeholder, created in Phase 4b). Topic documents: `docs/business_understanding.md`, `docs/validation_strategy.md`. Retrospective phase reports: `docs/reports/` (Phase 1: `phase1_foundation.md`; Phase 2: `phase2_data_understanding.md`; Phase 3: `phase3_data_splitting.md`; Phase 4: `phase4_model_development.md`, committed in `1f510f7`; Phase 5B-0: `PHASE_5B_0_COMPLETION_REPORT.md`; created in the sessions below). Phase 5 protocol: `docs/phase_5a_experimental_protocol.md`. Policy: `docs/result_storage_policy.md`. Dataset: `data/README.md`.
+
+## Phase 5C mentor approval — COMPLETED — MENTOR APPROVED (2026-12-01)
+
+Mentor (Claude, claude.ai project chat) approved Phase 5C on 2026-12-01 with one readability fix.
+- **Mentor findings:**
+  - The documentation set is complete and consistent.
+  - The post-hoc analysis is correctly gated and labelled. Its finding is useful: both models score 9 of the 52 test frauds as ordinary traffic (median rank about 3.6k–5k, so not near-misses; not the hour-42 burst; not small amounts). Validation shows the same pattern (4 of 56). This is a data/feature limitation, stated without generalisation.
+  - The self-corrections (the O/E wording, the 5-reviews-per-hour [H] queue explanation, the missing HGB-14 test AP) are noted as good review practice.
+- **Fix 1 (README readability):** the context rule was too mechanical; the full scope phrase repeated about six times. Revised rule: the full test scope is stated once in the README headline and once in the executive summary; later test figures carry the short tag "test" plus the fraud count, or sit in a section whose first sentence states the full scope. The ceiling now reads "even at 500 alerts, both models caught at most ~81% of the test frauds (42–43 of 52)" (README, executive summary, final report abstract). `tests/test_delivery_consistency.py` checks the revised rule; the 20 key-number checks are unchanged. Other README wording tightened; no new claims.
+- **Fix 2 (status):** Phase 5C set to COMPLETED — MENTOR APPROVED in README, WORK_LOG, PROJECT_CONTEXT and the final report. The owner approved an optional follow-up, **Phase 5C-d: a read-only results dashboard** that reads only the committed result JSON files. The scope note now reads: "No stored models or serving system. A read-only results dashboard is planned (Phase 5C-d)."
+- The test partition stays closed. No frozen decision, result file or champion changed.
 
 ## Phase 5C session — final portfolio delivery (2026-12-01)
 
@@ -48,7 +60,7 @@ Started on the mentor's approval of the Phase 5C plan (2026-12-01): P1–P7 and 
   - the executive summary and reproducibility guide added to the disclosure check;
   - the empty `app/` and `artifacts/` folders removed (P5), with the storage policy and `.gitignore` updated.
 - **Verified:** Phase 4b/4c runners reproduce their committed files (about 4 s and 3 s). The post-hoc analysis and the figures rerun byte-identically. `verify_final` reports OK.
-- **Next:** mentor review of Phase 5C.
+- **Next:** mentor review of Phase 5C. *(Resolved: approved 2026-12-01; see the approval entry above.)*
 
 ## Phase 5B-5 mentor approval — COMPLETED — MENTOR APPROVED (2026-12-01)
 

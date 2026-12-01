@@ -5,13 +5,13 @@
 ## Results
 
 - **Detection.** On the held-out test period (52 frauds, ~6 evening hours of one day, 2013 public dataset), the chosen Logistic Regression model put 37 of the 52 frauds (71%) into its top 50 alerts and 41 (79%) into its top 100.
-- **Ranking quality.** Average precision was 0.695 (95% interval [0.497, 0.860]; test: 52 frauds, ~6 evening hours of one day, 2013 public dataset), against 0.0012 for a model that ranks at random.
-- **Simple model kept.** A more complex gradient-boosting model scored higher by +0.053 in average precision on the same 52 frauds (~6 evening hours of one day, 2013 public dataset), but the pre-registered intervals for that difference all include zero. In practice the two models caught the same frauds within one or two.
-- **Ceiling.** About 81% of the frauds were reachable at any tested alert volume (52 frauds, ~6 evening hours of one day, 2013 public dataset). 9 of the 52 test frauds (~6 evening hours of one day, 2013 public dataset) looked like ordinary transactions to both models (post-hoc, exploratory, after test results were seen).
-- **Probabilities.** About 30% more frauds occurred on test than both models' probabilities predicted (52 frauds, ~6 evening hours of one day, 2013 public dataset), so probability-based rules need recalibration before use.
+- **Ranking quality.** Its average precision was 0.695 (95% interval [0.497, 0.860]), against 0.0012 for a model that ranks at random.
+- **Simple model kept.** A more complex gradient-boosting model scored +0.053 higher in average precision, but the pre-registered intervals for that difference all include zero. In practice the two models caught the same frauds within one or two.
+- **Ceiling.** Even at 500 alerts, both models caught at most ~81% of the test frauds (42–43 of 52). A post-hoc look (exploratory, after test results were seen) found that 9 of the 52 test frauds looked like ordinary transactions to both models.
+- **Probabilities.** About 30% more frauds occurred than both models' probabilities predicted, so probability-based rules would need recalibration before use.
 
 ![Fixed-K recall](../reports/figures/phase5c_fixed_k_recall.png)
-*Recall at a fixed number of alerts, validation and test (model-generated; test: 52 frauds, ~6 evening hours of one day, 2013 public dataset).*
+*Recall at a fixed number of alerts, validation and test (model-generated; test, 52 frauds).*
 
 ## What it would take to use — **HYPOTHETICAL [H]**
 

@@ -446,7 +446,7 @@ Feature columns must be numeric and finite. Categorical encoding and imputation 
 | `tests/test_phase5b5_guard.py` | 28 | Refusal matrix in temporary Git repositories, D12 lock and rerun rules, sealed labels |
 | `tests/test_phase5b5_runner.py` | 21 | Freeze builder cross-checks; synthetic `execute`: headline, sections, label sentinel, label permutation, hard stops, end-to-end guarded run |
 | `tests/test_phase5c_posthoc.py` | 10 | Post-hoc verification gate (stops before labels), group definitions, PR points vs AP, isolation, `verify_final` |
-| `tests/test_delivery_consistency.py` | 4 | Key numbers in README / executive summary / final report equal the result files; scope and H1 context rule; stated test count |
+| `tests/test_delivery_consistency.py` | 4 | Key numbers in README / executive summary / final report equal the result files; scope and H1 context rule (full scope, short tag "test" + fraud count, or a scoped section; revised at the Phase 5C approval); stated test count |
 | `tests/test_hypothetical_disclosure.py` | 13 | Evidence classes; scenario content outside hypothetical blocks rejected; living documents, Phase 5B-3 work-log entries, notebooks and the scenario figure disclose hypothetical scenarios; frozen hash unchanged |
 | `tests/test_reproducibility.py` | 29 | Dataset check (missing, mismatch, ok, exit codes) on temporary files; strict JSON; absolute-path detection; no personal paths in code and onboarding docs; size policy; exact pins; environment manifest; freeze-manifest schema 2: template, drift guard, frozen-status rules, acknowledgment rules |
 

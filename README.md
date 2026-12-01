@@ -2,18 +2,18 @@
 
 FraudGuard is an educational portfolio project on ranking credit-card transactions by fraud risk, so that a review team with limited capacity sees the most likely frauds first. It uses the public, anonymized 2013 European card dataset (284,807 transactions over two days, 492 frauds). It is not a production system and makes no claim of operational effectiveness.
 
-**Headline result.** On the held-out test period (52 frauds, ~6 evening hours of one day, 2013 public dataset), the champion Logistic Regression reached an average precision of 0.695 (95% interval [0.497, 0.860]) and ranked 37 of the 52 frauds (71%) into its top 50 alerts. A tuned gradient-boosting challenger was not reliably better: its +0.053 higher average precision on the same 52 frauds (~6 evening hours of one day, 2013 public dataset) has pre-registered intervals that all include zero.
+**Headline result.** On the held-out test period (52 frauds, ~6 evening hours of one day, 2013 public dataset), the champion Logistic Regression reached an average precision of 0.695 (95% interval [0.497, 0.860]) and ranked 37 of the 52 frauds (71%) into its top 50 alerts. A tuned gradient-boosting challenger was not reliably better: its average precision was +0.053 higher on the same 52 test frauds, but every pre-registered interval for that difference includes zero.
 
-**Status (2026-12-01):** Phases 1–5B are complete and mentor-approved, and the test partition has been used once and is closed. Phase 5C (final delivery documentation) is written, with mentor review pending. Details: [docs/WORK_LOG.md](docs/WORK_LOG.md).
+**Status (2026-12-01):** All phases, including the Phase 5C final delivery, are complete and mentor-approved. The test partition was used once and is closed. Details: [docs/WORK_LOG.md](docs/WORK_LOG.md).
 
 ## Results at a glance
 
 ![Fixed-K recall](reports/figures/phase5c_fixed_k_recall.png)
-*Recall at a fixed number of alerts for the frozen models, validation and test (model-generated; test: 52 frauds, ~6 evening hours of one day, 2013 public dataset).*
+*Recall at a fixed number of alerts for the frozen models on validation and test (model-generated; test, 52 frauds).*
 
-- **Champion:** LR-10, a class-balanced Logistic Regression. It was kept because the gradient-boosting challenger (HGB-14) failed both pre-registered promotion gates on validation. That means not enough evidence for replacement, not that LR is better.
-- **Ceiling:** about 81% of the frauds were reachable at any tested alert volume (52 frauds, ~6 evening hours of one day, 2013 public dataset). A post-hoc look (exploratory, after test results were seen) found 9 of the 52 test frauds (~6 evening hours of one day, 2013 public dataset) that both models score like ordinary transactions.
-- **Calibration:** about 30% more frauds occurred on test than the calibrated probabilities predicted (observed / expected ≈ 1.3; 52 frauds, ~6 evening hours of one day, 2013 public dataset), as on validation, so probability thresholds need recalibration before any use.
+- **Champion:** LR-10, a class-balanced Logistic Regression. It was kept because the gradient-boosting challenger (HGB-14) failed both pre-registered promotion gates on validation. This means there was not enough evidence to replace it, not that it is the better model.
+- **Ceiling:** even at 500 alerts, both models caught at most ~81% of the test frauds (42–43 of 52). A post-hoc look (exploratory, after test results were seen) found that both models score 9 of the 52 test frauds like ordinary transactions.
+- **Calibration:** on test (52 frauds), about 30% more frauds occurred than the calibrated probabilities predicted (observed / expected ≈ 1.3), as on validation, so probability thresholds would need recalibration before any use.
 - **Further reading:** [docs/EXECUTIVE_SUMMARY.md](docs/EXECUTIVE_SUMMARY.md) (one page) and [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) (full report).
 
 ## Skills demonstrated
@@ -103,9 +103,10 @@ Simulated savings, hypothetical costs and assumed capacities are never actual bu
 1. Project initialization, business and data understanding, validation design: complete.
 2. Phase 4, baselines and threshold analysis: complete, mentor-approved.
 3. Phase 5A protocol and Phases 5B-0 to 5B-5 (grid, calibration, champion decision, operations, freeze manifest, final test): complete, mentor-approved. The test partition is closed.
-4. Phase 5C, final delivery (final report, executive summary, documentation, figures, post-hoc missed-fraud analysis): written; mentor review pending.
+4. Phase 5C, final delivery (final report, executive summary, documentation, figures, post-hoc missed-fraud analysis): complete, mentor-approved (2026-12-01).
+5. Phase 5C-d, a read-only results dashboard: planned (optional follow-up approved by the owner).
 
-**Out of scope:** no serving app, dashboard or stored model files (Phase 5C owner decision). Every model is refitted deterministically from code and data.
+**Out of scope:** No stored models or serving system. A read-only results dashboard is planned (Phase 5C-d). Every model is refitted deterministically from code and data.
 
 ## Dataset and license note
 
