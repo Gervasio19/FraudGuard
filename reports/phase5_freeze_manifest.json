@@ -19,8 +19,8 @@
     "git_dirty": false,
     "created_at_utc": "2026-12-01T14:24:49Z",
     "frozen_at_utc": "2026-12-01T14:24:49Z",
-    "approved_by": null,
-    "approval_date": null
+    "approved_by": "Claude (mentor, claude.ai project chat) and Nguyen Minh Duc (project owner)",
+    "approval_date": "2026-12-01"
   },
   "environment": {
     "python": "3.13.6",
@@ -811,8 +811,8 @@
   },
   "test_scope_acknowledgement": {
     "statement": "The test partition represents hour values 18-23 (elapsed hour modulo 24, not clock time) of the second day of one approximately 48-hour dataset: Time 151,329-172,792, 42,721 transactions, 52 frauds, measured prevalence 0.1217%. Of those frauds, 18 fall in a single elapsed hour (hour 42). Any final test result describes model behaviour in that window at that prevalence. It does not describe night-time traffic, other days, or production performance. (Phase 3 report, Section 7.)",
-    "acknowledged": null,
-    "acknowledged_by": null,
-    "date": null
+    "acknowledged": true,
+    "acknowledged_by": "Nguyen Minh Duc (project owner, GitHub Gervasio19)",
+    "date": "2026-12-01"
   }
 }
