@@ -8,7 +8,11 @@
   the structure of the manifest that protocol Section 4.2 step 9 commits before
   any test scoring. It separates the *pre-registered configuration* (fixed
   now) from *validation-stage decisions* (filled at step 9). It never holds
-  results; those live in the result files it points to.
+  results; those live in the result files it points to. Schema 2 (Phase 5B-5,
+  decision D1) adds the ``conventions`` and ``test_evaluation_plan`` blocks
+  (copied from ``src/models/phase5b5_plan.py``), the missing step-9 items, and
+  the acknowledgment rules of decision D2 (:func:`acknowledgement_state`,
+  :func:`differences_outside_acknowledgement`).
 * **Result-file policy** (``docs/result_storage_policy.md``): strict JSON, no
   absolute paths, target <= 5 MB, hard limit 10 MB (1 MB = 1,000,000 bytes).
 
@@ -36,10 +40,19 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 from src.config import PROJECT_ROOT
+from src.evaluation.cost_thresholds import bayes_logit_threshold
 from src.models.phase5_settings import RANKING_SCORE_METHOD, pre_registered_configuration
+from src.models.phase5b5_plan import (
+    PINNED_DEVELOPMENT_FILES, TEST_SCOPE_STATEMENT, conventions, test_evaluation_plan,
+)
 from src.reproducibility.dataset import EXPECTED_RELATIVE_PATH, EXPECTED_SHA256, verify_dataset
 
-SCHEMA_VERSION = 1
+#: Environment-manifest schema (unchanged since Phase 5B-0).
+ENVIRONMENT_SCHEMA_VERSION = 1
+SCHEMA_VERSION = ENVIRONMENT_SCHEMA_VERSION  # backward-compatible name
+#: Freeze-manifest schema. Version 2 (Phase 5B-5, decision D1) adds the conventions and
+#: test_evaluation_plan blocks and the step-9 items missing from version 1.
+FREEZE_SCHEMA_VERSION = 2
 REQUIREMENTS_FILE = PROJECT_ROOT / "requirements.txt"
 NOTEBOOK_REQUIREMENTS_FILE = PROJECT_ROOT / "requirements-notebook.txt"
 ENVIRONMENT_MANIFEST_PATH = PROJECT_ROOT / "reports" / "environment_manifest.json"
@@ -55,9 +68,21 @@ FREEZE_STATUSES = ("template", "frozen")
 FREEZE_TOP_LEVEL_KEYS = (
     "manifest_type", "schema_version", "status", "notes", "protocol", "provenance",
     "environment", "dataset", "pre_registered_configuration", "validation_stage_decisions",
-    "test_scope_acknowledgement",
+    "conventions", "test_evaluation_plan", "test_scope_acknowledgement",
 )
 MODEL_FAMILIES = ("logistic_regression", "hist_gradient_boosting")
+#: The only fields that the step-10 commit may fill (decision D2). Everything else is frozen at step 9.
+ACKNOWLEDGEMENT_FIELDS = (
+    ("provenance", "approved_by"), ("provenance", "approval_date"),
+    ("test_scope_acknowledgement", "acknowledged"), ("test_scope_acknowledgement", "acknowledged_by"),
+    ("test_scope_acknowledgement", "date"),
+)
+TEST_K_EDGES_RULE = ("computed inside the guarded run from test scores alone (label-free stage, decision D3), "
+                     "written to disk and hashed before the test labels are joined; never stored here")
+NOT_AVAILABLE_UNCALIBRATED = "not available (no valid calibrator)"
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_GIT_SHA = re.compile(r"^[0-9a-f]{40}$")
+_ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 _REQUIREMENT_NAME = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(.*?)\s*$")
 _WINDOWS_ABSOLUTE = re.compile(r"^[A-Za-z]:[\\/]")
@@ -159,7 +184,7 @@ def environment_manifest(dataset_path: Path | None = None) -> dict:
     dataset = verify_dataset(dataset_path) if dataset_path is not None else verify_dataset()
     return {
         "manifest_type": "fraudguard_environment_manifest",
-        "schema_version": SCHEMA_VERSION,
+        "schema_version": ENVIRONMENT_SCHEMA_VERSION,
         "generated_at_utc": utc_now(),
         "scope": ("Records the environment in which this file was generated. It does not certify "
                   "that any other environment reproduces the project's results."),
@@ -182,16 +207,24 @@ def environment_manifest(dataset_path: Path | None = None) -> dict:
 # ---------------------------------------------------------------------------
 
 def freeze_manifest_template() -> dict:
-    """The freeze-manifest structure with every step-9 field still unset (None)."""
+    """The schema-2 freeze manifest with every step-9 field still unset (None).
+
+    The pre-registered configuration, the conventions and the test-evaluation
+    plan are already fixed in code, so the template carries them in full.
+    """
     return {
         "manifest_type": FREEZE_MANIFEST_TYPE,
-        "schema_version": SCHEMA_VERSION,
+        "schema_version": FREEZE_SCHEMA_VERSION,
         "status": "template",
         "notes": [
             "Template only: no decision has been frozen and no experiment has been run.",
             "pre_registered_configuration is fixed before any model is fitted (protocol Revision 4 "
             "and Addendum C). validation_stage_decisions are filled at protocol Section 4.2 step 9.",
-            "This manifest never stores metric values or predictions; it points to result files.",
+            "conventions and test_evaluation_plan are fixed in code (src/models/phase5b5_plan.py; owner and "
+            "mentor decisions D1-D12, 2026-12-01) and must be copied unchanged.",
+            "This manifest never stores metric values or predictions; it holds decisions and points to result "
+            "files pinned by SHA-256.",
+            "Only the acknowledgment and approval fields may change after the freeze commit (decision D2).",
             "Paths are repository-relative. A frozen copy is committed before any test scoring.",
         ],
         "protocol": {
@@ -209,12 +242,18 @@ def freeze_manifest_template() -> dict:
         "validation_stage_decisions": {
             "selected_configurations": {family: None for family in MODEL_FAMILIES},
             "calibration": {family: {"status": None, "A": None, "B": None} for family in MODEL_FAMILIES},
-            "reliability_k_derived_edges": None,
-            "empirical_thresholds_per_cost_ratio": None,
             "champion": None,
-            "development_results_file": None,
+            "champion_config_id": None,
+            "challenger_config_id": None,
+            "reliability_k_derived_edges": {"validation": None, "test": TEST_K_EDGES_RULE},
+            "empirical_thresholds_per_cost_ratio": None,
+            "bayes_thresholds_per_cost_ratio": None,
+            "development_results_files": None,
         },
-        "test_scope_acknowledgement": {"acknowledged": None, "acknowledged_by": None, "date": None},
+        "conventions": conventions(),
+        "test_evaluation_plan": test_evaluation_plan(),
+        "test_scope_acknowledgement": {"statement": TEST_SCOPE_STATEMENT, "acknowledged": None,
+                                       "acknowledged_by": None, "date": None},
     }
 
 
@@ -228,8 +267,156 @@ def _nulls(obj, location: str) -> list[str]:
     return []
 
 
-def validate_freeze_manifest(manifest: dict) -> list[str]:
-    """Return a list of problems; an empty list means the manifest is valid for its status."""
+def _get(manifest: dict, path: tuple[str, ...]):
+    value = manifest
+    for key in path:
+        if not isinstance(value, dict):
+            return None
+        value = value.get(key)
+    return value
+
+
+def acknowledgement_state(manifest: dict) -> str:
+    """'empty' (all D2 fields unset), 'complete' (all set and well-formed) or 'partial'."""
+    values = [_get(manifest, path) for path in ACKNOWLEDGEMENT_FIELDS]
+    if all(v is None for v in values):
+        return "empty"
+    approved_by, approval_date, acknowledged, acknowledged_by, date = values
+    complete = (isinstance(approved_by, str) and approved_by.strip() != ""
+                and isinstance(approval_date, str) and bool(_ISO_DATE.match(approval_date))
+                and acknowledged is True
+                and isinstance(acknowledged_by, str) and acknowledged_by.strip() != ""
+                and isinstance(date, str) and bool(_ISO_DATE.match(date)))
+    return "complete" if complete else "partial"
+
+
+def without_acknowledgement(manifest: dict) -> dict:
+    """A deep copy with every D2 acknowledgment field set to None."""
+    out = json.loads(json.dumps(manifest))
+    for section, key in ACKNOWLEDGEMENT_FIELDS:
+        if isinstance(out.get(section), dict):
+            out[section][key] = None
+    return out
+
+
+def json_differences(a, b, location: str = "") -> list[str]:
+    """Locations where two JSON values differ (keys, list lengths or leaf values)."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        out = []
+        for key in sorted(set(a) | set(b)):
+            if key not in a or key not in b:
+                out.append(f"{location}/{key}")
+            else:
+                out += json_differences(a[key], b[key], f"{location}/{key}")
+        return out
+    if isinstance(a, list) and isinstance(b, list):
+        if len(a) != len(b):
+            return [location or "/"]
+        return [d for i, (x, y) in enumerate(zip(a, b)) for d in json_differences(x, y, f"{location}/{i}")]
+    if type(a) is not type(b) or a != b:
+        return [location or "/"]
+    return []
+
+
+def differences_outside_acknowledgement(frozen: dict, current: dict) -> list[str]:
+    """Locations where ``current`` differs from ``frozen`` other than in the D2 acknowledgment fields."""
+    return json_differences(without_acknowledgement(frozen), without_acknowledgement(current))
+
+
+def _finite(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def _frozen_decision_problems(decisions: dict) -> list[str]:
+    problems: list[str] = []
+    operations = pre_registered_configuration()["operations"]
+    ks, r_grid = operations["fixed_k"], [float(r) for r in operations["review_cost_ratio_R"]]
+    for key in ("selected_configurations", "champion", "champion_config_id", "challenger_config_id",
+                "reliability_k_derived_edges", "bayes_thresholds_per_cost_ratio", "development_results_files"):
+        problems += [f"unset field {loc}" for loc in _nulls(decisions.get(key), f"decisions/{key}")]
+    # A None threshold is legitimate ("review none"); the per-row rule below checks it.
+    if not isinstance(decisions.get("empirical_thresholds_per_cost_ratio"), dict):
+        problems.append("unset field decisions/empirical_thresholds_per_cost_ratio")
+    if problems:
+        return problems
+    selected = decisions["selected_configurations"]
+    for family in MODEL_FAMILIES:
+        entry = selected.get(family)
+        if not (isinstance(entry, dict) and isinstance(entry.get("config_id"), str)
+                and isinstance(entry.get("params"), dict) and isinstance(entry.get("effective_params"), dict)):
+            problems.append(f"{family}: selected configuration needs config_id, params and effective_params")
+    if problems:
+        return problems
+    champion = decisions["champion"]
+    if champion not in MODEL_FAMILIES:
+        return problems + [f"champion must be one of {MODEL_FAMILIES}"]
+    challenger = next(f for f in MODEL_FAMILIES if f != champion)
+    if decisions["champion_config_id"] != selected[champion]["config_id"]:
+        problems.append("champion_config_id differs from the champion family's selected configuration")
+    if decisions["challenger_config_id"] != selected[challenger]["config_id"]:
+        problems.append("challenger_config_id differs from the challenger family's selected configuration")
+
+    calibration = decisions.get("calibration", {})
+    for family in MODEL_FAMILIES:
+        c = calibration.get(family, {})
+        if c.get("status") == "calibrated":
+            if not (_finite(c.get("A")) and _finite(c.get("B")) and c["A"] > 0):
+                problems.append(f"{family}: a calibrated model needs finite A > 0 and finite B")
+        elif c.get("status") == "uncalibrated":
+            if c.get("A") is not None or c.get("B") is not None:
+                problems.append(f"{family}: an uncalibrated model has no A or B")
+        else:
+            problems.append(f"{family}: calibration status must be 'calibrated' or 'uncalibrated'")
+
+    edges = decisions["reliability_k_derived_edges"]
+    if edges.get("test") != TEST_K_EDGES_RULE:
+        problems.append("reliability_k_derived_edges.test must state the label-free in-run rule (D3)")
+    for family in MODEL_FAMILIES:
+        rows = (edges.get("validation") or {}).get(family)
+        if not isinstance(rows, list) or [r.get("k") for r in rows] != ks:
+            problems.append(f"{family}: validation K-derived edges must cover K = {ks} in order")
+            continue
+        values = [r.get("score_at_k") for r in rows]
+        if not all(_finite(v) for v in values) or any(b > a for a, b in zip(values, values[1:])):
+            problems.append(f"{family}: validation K-derived edges must be finite and non-increasing in K")
+
+    for family in MODEL_FAMILIES:
+        rows = decisions["empirical_thresholds_per_cost_ratio"].get(family)
+        if not isinstance(rows, list) or [r.get("R") for r in rows] != r_grid:
+            problems.append(f"{family}: empirical thresholds must cover R = {r_grid} in order")
+            continue
+        for r in rows:
+            t, none = r.get("threshold_decision_function"), r.get("review_none")
+            if not ((none is True and t is None) or (none is False and _finite(t))):
+                problems.append(f"{family}: R = {r.get('R')}: threshold must be finite, or None with review_none")
+        bayes = decisions["bayes_thresholds_per_cost_ratio"].get(family)
+        if calibration.get(family, {}).get("status") == "uncalibrated":
+            if bayes != {"status": NOT_AVAILABLE_UNCALIBRATED}:
+                problems.append(f"{family}: Bayes thresholds of an uncalibrated model must be 'not available'")
+            continue
+        if not isinstance(bayes, list) or [r.get("R") for r in bayes] != r_grid:
+            problems.append(f"{family}: Bayes thresholds must cover R = {r_grid} in order")
+            continue
+        for r in bayes:
+            if (r.get("probability_threshold") != 1.0 / r["R"]
+                    or r.get("calibrated_logit_threshold") != bayes_logit_threshold(r["R"])):
+                problems.append(f"{family}: R = {r['R']}: Bayes threshold differs from p* = 1/R")
+
+    files = decisions["development_results_files"]
+    if (not isinstance(files, list) or [f.get("path") for f in files] != [p for p, _ in PINNED_DEVELOPMENT_FILES]
+            or any(not (isinstance(f.get("sha256"), str) and _SHA256.match(f["sha256"])) for f in files)):
+        problems.append("development_results_files must pin every listed development file by SHA-256, in order")
+    return problems
+
+
+def validate_freeze_manifest(manifest: dict, require_acknowledgement: bool = False) -> list[str]:
+    """Return a list of problems; an empty list means the manifest is valid for its status.
+
+    A frozen manifest must have every step-9 field set and its acknowledgment
+    fields either all empty (as committed at step 9) or all complete (after the
+    step-10 commit). ``require_acknowledgement=True`` (the guarded test runner)
+    also requires them complete.
+    """
     problems: list[str] = []
     if not isinstance(manifest, dict):
         return ["manifest must be a JSON object"]
@@ -240,7 +427,7 @@ def validate_freeze_manifest(manifest: dict) -> list[str]:
         return problems
     if manifest["manifest_type"] != FREEZE_MANIFEST_TYPE:
         problems.append("wrong manifest_type")
-    if manifest["schema_version"] != SCHEMA_VERSION:
+    if manifest["schema_version"] != FREEZE_SCHEMA_VERSION:
         problems.append("unsupported schema_version")
     if manifest["status"] not in FREEZE_STATUSES:
         problems.append(f"status must be one of {FREEZE_STATUSES}")
@@ -248,33 +435,39 @@ def validate_freeze_manifest(manifest: dict) -> list[str]:
         problems.append("protocol revision must be 4")
     if manifest["pre_registered_configuration"] != pre_registered_configuration():
         problems.append("pre_registered_configuration differs from src/models/phase5_settings.py")
+    if manifest["conventions"] != conventions():
+        problems.append("conventions differ from src/models/phase5b5_plan.py")
+    if manifest["test_evaluation_plan"] != test_evaluation_plan():
+        problems.append("test_evaluation_plan differs from src/models/phase5b5_plan.py")
     if manifest["dataset"].get("expected_sha256") != EXPECTED_SHA256:
         problems.append("dataset.expected_sha256 differs from the recorded fingerprint")
+    if manifest["test_scope_acknowledgement"].get("statement") != TEST_SCOPE_STATEMENT:
+        problems.append("test_scope_acknowledgement.statement differs from the Phase 3 test-scope statement")
     problems += [f"absolute path at {loc}" for loc in find_absolute_paths(manifest)]
 
+    ack = acknowledgement_state(manifest)
+    if ack == "partial":
+        problems.append("acknowledgment fields are partly filled or malformed (all empty or all complete)")
+    if manifest["status"] == "template":
+        if ack != "empty":
+            problems.append("a template carries no acknowledgment")
+    if require_acknowledgement and ack != "complete":
+        problems.append("the test-scope acknowledgment and approval (step 10) are missing")
+
     if manifest["status"] == "frozen":
+        ack_paths = {f"{s}/{k}" for s, k in ACKNOWLEDGEMENT_FIELDS}
         for section in ("provenance", "environment", "dataset"):
-            problems += [f"unset field {loc}" for loc in _nulls(manifest[section], section)]
-        decisions = manifest["validation_stage_decisions"]
-        for key in ("selected_configurations", "reliability_k_derived_edges",
-                    "empirical_thresholds_per_cost_ratio", "champion", "development_results_file"):
-            problems += [f"unset field {loc}" for loc in _nulls(decisions.get(key), f"decisions/{key}")]
+            problems += [f"unset field {loc}" for loc in _nulls(manifest[section], section)
+                         if loc not in ack_paths]
+        provenance = manifest["provenance"]
+        if provenance.get("git_dirty") is not False:
+            problems.append("a frozen manifest must be built from a clean working tree (git_dirty false)")
+        if provenance.get("git_commit") is not None and not _GIT_SHA.match(str(provenance["git_commit"])):
+            problems.append("provenance.git_commit must be a full 40-character commit hash")
         if manifest["dataset"].get("observed_sha256") not in (None, EXPECTED_SHA256):
             problems.append("dataset.observed_sha256 does not match the expected fingerprint")
-        if decisions.get("champion") not in (None, *MODEL_FAMILIES):
-            problems.append(f"champion must be one of {MODEL_FAMILIES}")
-        for family in MODEL_FAMILIES:
-            calibration = decisions.get("calibration", {}).get(family, {})
-            status = calibration.get("status")
-            if status == "calibrated":
-                A, B = calibration.get("A"), calibration.get("B")
-                if not (isinstance(A, (int, float)) and isinstance(B, (int, float))
-                        and math.isfinite(A) and math.isfinite(B) and A > 0):
-                    problems.append(f"{family}: a calibrated model needs finite A > 0 and finite B")
-            elif status != "uncalibrated":
-                problems.append(f"{family}: calibration status must be 'calibrated' or 'uncalibrated'")
+        problems += _frozen_decision_problems(manifest["validation_stage_decisions"])
     return problems
-
 
 # ---------------------------------------------------------------------------
 # Result files
