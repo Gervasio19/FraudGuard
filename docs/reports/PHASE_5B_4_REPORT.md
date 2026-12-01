@@ -1,6 +1,7 @@
 # Phase 5B-4 Report — Step 5 Completion and the W1 → W2 Decision Replay
 
-> **Status (2026-12-01): TECHNICALLY COMPLETED — MENTOR REVIEW PENDING.** Committed in two commits (part A, then part B with this report); see `git log`. Formal mentor approval is pending and is not claimed here. Four conventions that the protocol did not pre-register are pending mentor review (Section 10). Phases 5B-5 (freeze manifest, test evaluation) and 5C have not started.
+> **Status (2026-12-01): COMPLETED — MENTOR APPROVED (2026-12-01).** Mentor review completed and approved on 2026-12-01, with one documentation correction (the test count in Section 9, now corrected to 461). Implementation in `90cbe1a` (part A) and `14a5905` (part B, report, docs); 461/461 tests pass; reproducibility verified. The four conventions not pre-registered in the protocol are approved (Section 10). Mentor findings and the carry-forward items for 5B-5 are in Section 11. LR-10 remains the champion. Phases 5B-5 (freeze manifest, test evaluation) and 5C have not started.
+> *Superseded status (technical closure, `c69d89e`):* TECHNICALLY COMPLETED — MENTOR REVIEW PENDING. Committed in two commits (part A, then part B with this report); formal mentor approval pending; four conventions pending mentor review.
 > **Result type:** development results on validation (42,722 rows, 56 frauds). No test row was fitted, scored or used. **The champion is unchanged: LR-10** (decided in Phase 5B-3 by E1 + E2 only).
 > **Results file:** `reports/phase5b4_results.json`. **Figures:** `reports/figures/phase5b4_*.png`.
 > **Evidence labels:** every number below is `observed_dataset`, `model_generated`, `assumed_scenario_input` or `simulated_outcome`. The last two are **hypothetical [H]**. Capacities, SLAs and the review-cost ratio R are assumed, not observed. Costs are in review units, not money.
@@ -60,7 +61,7 @@ Event ordering exactly as Section 9.3 (first slot at t₀ + Δ, inclusive SLA bo
 - **Bucketed top-k cross-check (Section 9.4)** over start offsets 0/15/30/45 min agrees with the online queue within 3 frauds at s ≤ 2 h (for example c = 10, s = 1 h: LR-10 40–43, HGB-14 41–43, oracle 45–47 vs online 41, 40, 45). At s = 4 h bucketing is up to 5 frauds more generous, because it ranks a whole 4-hour bucket retrospectively.
 - **Figure:** `reports/figures/phase5b4_queue_recall.png` (hypothetical label in the title).
 
-Conventions fixed in 5B-4 (in code, before the corresponding results were computed; pending mentor review, Section 10): matched budget K = number of queue slots; bucket edges `t₀ + o + j·S`, half-open, clipped to the period, with `floor(c·length/3600)` reviews for a partial bucket at either end; peak backlog = eligible unreviewed rows after expiry, before selection; P90 delay = NumPy linear interpolation.
+Conventions fixed in 5B-4 (in code, before the corresponding results were computed; approved by the mentor on 2026-12-01, Section 10): matched budget K = number of queue slots; bucket edges `t₀ + o + j·S`, half-open, clipped to the period, with `floor(c·length/3600)` reviews for a partial bucket at either end; peak backlog = eligible unreviewed rows after expiry, before selection; P90 delay = NumPy linear interpolation.
 
 ## 4. Part A — per-R thresholds on validation [assumed_scenario_input → simulated_outcome] — **HYPOTHETICAL**
 
@@ -192,21 +193,41 @@ s = 2 h gives the same TP in every row. The queue transfers in the same pattern 
 | `tests/test_phase5b4_replay.py` | 16 | W2 label flip (decisions and replay champion unchanged, W2 measurement changed); champion isolation under tampered replay outputs and flipped W2 labels; presentation order Q1 → Q3 → oracle; W2 queue excludes 4 h; fast paths = reference D3 rule, fixed-K and brute force; bursts (300 s inclusive); materiality band; class-stratified weights; 16 ten-minute units per real window; Q3 reproducibility; recorded-file checks |
 | `tests/test_hypothetical_disclosure.py` | 13 (extended) | This report and the 5B-4 work-log entries added to the disclosure checks |
 
-Full suite: **485/485** with `-W error::FutureWarning` (445 after part A; 421 before 5B-4).
+Full suite: **461/461** with `-W error::FutureWarning` (445 after part A; 421 before 5B-4; +40 in 5B-4 = 24 in part A + 16 in part B).
+
+*Correction (2026-12-01, mentor review):* this line first said "485/485". That number was an arithmetic error in the report: it added all 40 new 5B-4 tests to the after-part-A total of 445, which already included part A's 24. No tests were missing or skipped. Counts checked by `unittest` collection (no rerun): 421 at `c96edb9`, 445 at `90cbe1a`, 461 at `14a5905`, unchanged since (documentation-only commits). The work log already said 461.
 
 ## 10. Deviations, interpretations and limitations
 
 - **Interpretation D2** (owner): Q3 per family, as listed in Section 1. Logged as a documented interpretation of Section 10.3, not a design change.
 - **Decision D3** (owner): the empirical threshold rule. It refines Section 6.6, which named the threshold but not its candidates or tie rule.
 - **Score-match wording:** the grid file stores summaries, not score vectors; the exact match is on the summaries (Section 2).
-- **Four conventions not pre-registered in the protocol — PENDING MENTOR REVIEW.** Each was fixed in code before the corresponding results were computed; none is approved yet:
+- **Four conventions not pre-registered in the protocol — APPROVED by the mentor (2026-12-01).** Each was fixed in code before the corresponding results were computed. *(Superseded status: pending mentor review; none approved yet.)*
   1. **Matched-budget K:** the recall gap vs fixed-K (Section 9.5) uses K = the queue's number of review slots (25 / 51 / 102 / 255 on validation).
   2. **Partial-bucket proration (Section 9.4):** bucket edges `t₀ + o + j·S`, half-open, clipped to the period; a partial bucket at either end gets `floor(c·length/3600)` reviews.
   3. **Leave-one-out definitions (W2 queue ranges):** leave-one-burst-out removes only the fraud rows of one burst; leave-one-block-out removes all rows of one 15-min W2 block (11 blocks, the last 48 s); the clock (period and slots) is kept in both.
   4. **Per-replicate regret (Q3 band):** Q2 in each replicate is the W2-resample oracle: max family AP on the W2 resample, and the W2-resample cost-optimal threshold for the replicate-selected configuration.
 
-  Related implementation details, reported under the same pending status: peak backlog = eligible unreviewed rows after expiry and before selection; P90 delay by NumPy linear interpolation; the 10-min sensitivity resamples whole blocks i.i.d. (16 per window, last partial) and drops zero-fraud replicates (none occurred); cost per hour divides by the nominal window duration.
+  Related implementation details, also approved on 2026-12-01 (peak backlog, P90 interpolation, 10-min whole-block i.i.d. sensitivity): peak backlog = eligible unreviewed rows after expiry and before selection; P90 delay by NumPy linear interpolation; the 10-min sensitivity resamples whole blocks i.i.d. (16 per window, last partial) and drops zero-fraud replicates (none occurred); cost per hour divides by the nominal window duration.
 - **Sample size:** 23 W1 frauds and 33 W2 frauds. Every replay range is wide and every rate moves in 3–4-point steps.
 - **i.i.d. resampling** ignores temporal dependence; the 10-min block version is a sensitivity with only 16 units.
 - **Scenarios:** every capacity, SLA and R is hypothetical; costs are in review units, not money.
 - **Not done (out of scope):** the freeze manifest (step 9), mentor approval and test-scope acknowledgment (step 10), the final test evaluation (step 11), Phase 5C.
+
+## 11. Mentor review (2026-12-01)
+
+**Status: COMPLETED — MENTOR APPROVED** (2026-12-01), with one documentation correction (Section 9 test count, applied). *Earlier status at technical closure:* TECHNICALLY COMPLETED — MENTOR REVIEW PENDING.
+
+**Mentor findings (recorded as given):**
+- **Methodology:** follows protocol Sections 9.3–9.5, 6.6 and 10, with owner decisions D2 and D3.
+- **Leakage controls are adequate:** the W2 label-flip hard stop, champion isolation, the label-free queue, and test rows removed by time before any label is read.
+- **Interpretation is honest:** Q1, Q3 and the oracle are kept separate; the AP rise from W1 to W2 is attributed to prevalence, not to improvement; the instability of the LR configuration selection and the alert-volume drift are clearly disclosed.
+- **Conventions (Section 10):** all four non-pre-registered conventions are approved (matched-budget K = queue slots; partial-bucket proration with `floor(c·length/3600)`; the leave-one-burst-out and leave-one-block-out definitions with the clock kept; per-replicate regret via the W2-resample oracle), together with the related implementation details (peak-backlog definition, P90 by linear interpolation, 10-min whole-block i.i.d. sensitivity).
+
+**Carry-forward items for Phase 5B-5 — to be reported on test, not tuned:**
+1. Alert-volume drift at frozen thresholds, especially at small K.
+2. Unstable LR configuration selection (W1 selects LR-12; the full-validation champion is LR-10).
+3. Under-prediction (O/E ≈ 1.2–1.3) and the gap between Bayes and empirical thresholds.
+4. LR-10 and HGB-14 are operationally within one fraud of each other.
+
+No code, experiment, result, threshold, calibration parameter or test-partition access changed in this review.

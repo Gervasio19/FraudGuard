@@ -2,7 +2,7 @@
 
 FraudGuard is an educational portfolio project on machine learning for credit-card fraud detection. It uses a public, anonymized dataset. It is not a production system and makes no claim of operational effectiveness.
 
-**Status (2026-11-22):**
+**Status (2026-12-01):**
 - Phases 1–4 are complete; Phase 4 (model development and evaluation) is mentor-approved.
 - Phase 5A, the experimental protocol, is approved and closed. The approved protocol is [docs/phase_5a_experimental_protocol.md](docs/phase_5a_experimental_protocol.md) (Revision 4), with implementation clarifications in its Appendix C.
 - **Phase 5B-0** (protocol and documentation remediation, reproducibility infrastructure) is **complete and mentor-approved** (2026-11-11).
@@ -17,6 +17,8 @@ FraudGuard is an educational portfolio project on machine learning for credit-ca
   - Both models are calibrated with a sigmoid on `T_cal`, and calibration is evaluated separately from ranking.
   - At equal alert volume, the two models catch the same frauds within one.
   - See [docs/reports/PHASE_5B_3_REPORT.md](docs/reports/PHASE_5B_3_REPORT.md).
+- **Phase 5B-4** (protocol step 5 completion and the W1 → W2 decision replay, step 8): **COMPLETED — MENTOR APPROVED** (2026-12-01). Implementation in `90cbe1a` and `14a5905`; 461/461 tests pass. LR-10 remains the champion; the replay is a diagnostic and cannot change it. Every operational scenario in it is hypothetical. See [docs/reports/PHASE_5B_4_REPORT.md](docs/reports/PHASE_5B_4_REPORT.md).
+- Next: the Phase 5B-5 requirements discussion (freeze manifest and final test evaluation).
 - No test evaluation has been run.
 
 Details: [Roadmap](#roadmap) and [docs/WORK_LOG.md](docs/WORK_LOG.md).
