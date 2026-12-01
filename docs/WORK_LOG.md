@@ -34,6 +34,7 @@
 - **Mentor findings:** the read-only design is enforced by tests (import scan, four-file whitelist, [H] banners, no currency); all five pages render without errors; the post-hoc gate and the neutral colours for caught and missed frauds are good choices; every decision beyond the plan message is approved.
 - **Closing documentation commit:** the live URL in the README (under the headline and in the documentation index), the executive summary and the final report; the plateau wording changed from "at most ~81%" to "81–83% (42–43 of 52; LR-10 and HGB-14)" in the README, executive summary and final report, with the consistency registry and context-rule patterns updated to match; final status set.
 - **Final project status: complete.** Future work is optional.
+- **2026-12-01, after approval:** Removed auto-generated .devcontainer (not part of the documented environment; deployment unaffected).
 
 ## Phase 5C-d session — read-only results dashboard (2026-12-01)
 
