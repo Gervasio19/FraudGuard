@@ -30,7 +30,7 @@ VIEWS = ("overview", "fixed_k", "operations", "calibration", "missed_frauds")
 ALLOWED_IMPORTS = {"__future__", "functools", "json", "pathlib", "sys", "altair", "pandas", "streamlit", "app"}
 #: Registry numbers the dashboard shows (the rest use report-specific wording).
 DASHBOARD_NUMBERS = ("test fraud count", "LR-10 test AP (H1)", "H1 interval", "delta AP (H3)",
-                     "H3 CBB 15-min interval", "TP@50", "R@50 percent", "R@100 percent", "recall ceiling",
+                     "H3 CBB 15-min interval", "TP@50", "R@50 percent", "R@100 percent",
                      "HGB-14 test AP", "dummy AP", "LR O/E", "validation AP LR-10", "missed by both (test)",
                      "missed by both (validation)", "test rows")
 HAS_STREAMLIT = importlib.util.find_spec("streamlit") is not None
@@ -177,6 +177,10 @@ class TestAppSmoke(unittest.TestCase):
         self.assertIn("Built only from committed result files; no data, no models, no rescoring.",
                       texts["overview"])
         self.assertIn("~6 evening hours of one day, 2013 public dataset", texts["overview"])
+        final = _json("phase5_final_test_results.json")
+        for model, rows in final["fixed_k"]["by_model"].items():  # the plateau, per model, on the Fixed-K page
+            last = max(rows, key=lambda r: r["k"])
+            self.assertIn(f"{last['tp']} of 52 ({round(100 * last['recall_at_k'])}%, {model})", texts["fixed_k"])
 
     def test_hypothetical_and_posthoc_labels_render(self):
         at = _run_view("operations")

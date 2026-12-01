@@ -14,7 +14,7 @@ FraudGuard ranks card transactions by fraud risk on the public 2013 European car
 - block-bootstrap uncertainty;
 - a freeze manifest committed before the single test run.
 
-The champion, a balanced Logistic Regression (**LR-10**), reached a test average precision of **0.695** (95% CBB 15-min interval [0.497, 0.860]; test: 52 frauds, ~6 evening hours of one day, 2013 public dataset). It ranked 37 of the 52 test frauds into its top 50 alerts. A tuned HistGradientBoosting challenger (**HGB-14**) scored +0.053 higher, but every pre-registered interval for the difference contains 0. In practice the two models catch the same frauds within one or two. Even at 500 alerts, both models caught at most about 81% of the test frauds (42–43 of 52); the rest score like ordinary traffic. Both calibrated models under-predict fraud: about 30% more frauds occurred than their probabilities predicted (O/E ≈ 1.3).
+The champion, a balanced Logistic Regression (**LR-10**), reached a test average precision of **0.695** (95% CBB 15-min interval [0.497, 0.860]; test: 52 frauds, ~6 evening hours of one day, 2013 public dataset). It ranked 37 of the 52 test frauds into its top 50 alerts. A tuned HistGradientBoosting challenger (**HGB-14**) scored +0.053 higher, but every pre-registered interval for the difference contains 0. In practice the two models catch the same frauds within one or two. Even at 500 alerts, the two models caught only 81–83% (42–43 of 52; LR-10 and HGB-14) of the test frauds; the rest score like ordinary traffic. Both calibrated models under-predict fraud: about 30% more frauds occurred than their probabilities predicted (O/E ≈ 1.3).
 
 ## 2. Problem and data [observed_dataset]
 
@@ -243,6 +243,7 @@ Every result is a committed JSON file, written under the storage policy (≤ 5 M
   - The run lock records the single test run: started → label_free_done → labels_joined → completed.
   - `python -m src.reproducibility.verify_final` checks this record without reading data.
 - **Test suite:** 540 `unittest` tests, synthetic wherever a fit is involved.
+- **Live results dashboard:** [https://minhduc-fraudguard.streamlit.app/](https://minhduc-fraudguard.streamlit.app/) (Phase 5C-d). Read-only, built only from the committed result JSON files; source in `app/`; the free app may take about 30 seconds to wake up.
 
 ## 10. Methodological lessons
 
@@ -252,7 +253,7 @@ Every result is a committed JSON file, written under the storage policy (≤ 5 M
 - **Uncertainty must respect time.** Frauds come in bursts, so i.i.d. resampling understates uncertainty; block bootstraps and leave-one-burst-out ranges are the honest default here.
 - **Operations depend on assumptions.** Capacity and cost results are only as good as the assumed inputs, so they are labelled hypothetical everywhere.
 
-## 11. Future work (ideas only; none was tested)
+## 11. Future work (optional; ideas only, none was tested)
 
 - Investigate the transactions that score like ordinary traffic (Section 7) on new data, for example features that describe a card's or a burst's recent history, which this dataset does not provide.
 - Evaluate on more periods (rolling-origin evaluation) to measure drift in alert volume and calibration.
@@ -264,5 +265,6 @@ Every result is a committed JSON file, written under the storage policy (≤ 5 M
 - Phase reports: `docs/reports/` (Phases 1–4 retrospective reports; `PHASE_5B_0` … `PHASE_5B_5`).
 - Protocol: `docs/phase_5a_experimental_protocol.md`.
 - Executive summary: [EXECUTIVE_SUMMARY.md](EXECUTIVE_SUMMARY.md).
+- Live results dashboard: [https://minhduc-fraudguard.streamlit.app/](https://minhduc-fraudguard.streamlit.app/).
 - Technical documentation: [TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md).
 - Work log: `docs/WORK_LOG.md`.

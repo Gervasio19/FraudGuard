@@ -34,7 +34,9 @@ def registry() -> list[tuple[str, str, tuple]]:
     h1 = final["headline"]["H1_lr10_average_precision"]
     h3 = final["headline"]["H3_paired_delta_ap_hgb_minus_lr"]["cbb_envelope_95_by_block_minutes"]["15"]
     n = final["test_scope"]["n_frauds"]
-    ceiling = max(r["recall_at_k"] for r in lr_k.values())
+    hgb_k = {r["k"]: r for r in final["fixed_k"]["by_model"]["HGB-14"]}
+    k_max = max(lr_k)
+    plateau = sorted((round(100 * m[k_max]["recall_at_k"]), m[k_max]["tp"]) for m in (lr_k, hgb_k))
     all3 = (README, EXECUTIVE, FINAL)
     return [
         ("test fraud count", f"{n} frauds", all3),
@@ -47,7 +49,8 @@ def registry() -> list[tuple[str, str, tuple]]:
         ("R@50", f"R@50 {lr_k[50]['recall_at_k']:.2f}", (FINAL,)),
         ("R@100 percent", f"{round(100 * lr_k[100]['recall_at_k'])}%", (EXECUTIVE,)),
         ("R@100", f"R@100 {lr_k[100]['recall_at_k']:.2f}", (FINAL,)),
-        ("recall ceiling", f"{round(100 * ceiling)}%", all3),
+        ("recall plateau", f"{plateau[0][0]}–{plateau[1][0]}% ({plateau[0][1]}–{plateau[1][1]} of {n}; "
+                           "LR-10 and HGB-14)", all3),
         ("HGB-14 test AP", f"{final['ranking']['average_precision']['HGB-14']:.3f}", (FINAL,)),
         ("dummy AP", f"{final['ranking']['reference_dummy_prior']['average_precision']:.4f}", (EXECUTIVE, FINAL)),
         ("LR O/E", f"{final['calibration']['by_model']['LR']['test']['observed_expected']['ratio']:.2f}", (FINAL,)),

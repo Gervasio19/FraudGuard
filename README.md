@@ -4,7 +4,9 @@ FraudGuard is an educational portfolio project on ranking credit-card transactio
 
 **Headline result.** On the held-out test period (52 frauds, ~6 evening hours of one day, 2013 public dataset), the champion Logistic Regression reached an average precision of 0.695 (95% interval [0.497, 0.860]) and ranked 37 of the 52 frauds (71%) into its top 50 alerts. A tuned gradient-boosting challenger was not reliably better: its average precision was +0.053 higher on the same 52 test frauds, but every pre-registered interval for that difference includes zero.
 
-**Status (2026-12-01):** All phases, including the Phase 5C final delivery, are complete and mentor-approved. The test partition was used once and is closed. Details: [docs/WORK_LOG.md](docs/WORK_LOG.md).
+**Live results dashboard:** [https://minhduc-fraudguard.streamlit.app/](https://minhduc-fraudguard.streamlit.app/). It is read-only and built only from the committed result JSON files; the free app may take about 30 seconds to wake up.
+
+**Status (2026-12-01): project complete.** All phases, including the Phase 5C final delivery and the Phase 5C-d results dashboard, are complete and mentor-approved. The test partition was used once and is closed. Further work is optional. Details: [docs/WORK_LOG.md](docs/WORK_LOG.md).
 
 ## Results at a glance
 
@@ -12,7 +14,7 @@ FraudGuard is an educational portfolio project on ranking credit-card transactio
 *Recall at a fixed number of alerts for the frozen models on validation and test (model-generated; test, 52 frauds).*
 
 - **Champion:** LR-10, a class-balanced Logistic Regression. It was kept because the gradient-boosting challenger (HGB-14) failed both pre-registered promotion gates on validation. This means there was not enough evidence to replace it, not that it is the better model.
-- **Ceiling:** even at 500 alerts, both models caught at most ~81% of the test frauds (42–43 of 52). A post-hoc look (exploratory, after test results were seen) found that both models score 9 of the 52 test frauds like ordinary transactions.
+- **Ceiling:** even at 500 alerts, the two models caught only 81–83% (42–43 of 52; LR-10 and HGB-14) of the test frauds. A post-hoc look (exploratory, after test results were seen) found that both models score 9 of the 52 test frauds like ordinary transactions.
 - **Calibration:** on test (52 frauds), about 30% more frauds occurred than the calibrated probabilities predicted (observed / expected ≈ 1.3), as on validation, so probability thresholds would need recalibration before any use.
 - **Further reading:** [docs/EXECUTIVE_SUMMARY.md](docs/EXECUTIVE_SUMMARY.md) (one page) and [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) (full report).
 
@@ -88,6 +90,7 @@ Simulated savings, hypothetical costs and assumed capacities are never actual bu
 
 | Document | Content |
 |---|---|
+| [Live results dashboard](https://minhduc-fraudguard.streamlit.app/) | Read-only Streamlit app built from the committed result JSON files (source: `app/`) |
 | [docs/EXECUTIVE_SUMMARY.md](docs/EXECUTIVE_SUMMARY.md) | One-page summary for non-specialists |
 | [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) | Full final report: design, results, business interpretation [H], post-hoc analysis, limitations |
 | [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) | Step-by-step setup and reproduction guide |
@@ -106,7 +109,9 @@ Simulated savings, hypothetical costs and assumed capacities are never actual bu
 2. Phase 4, baselines and threshold analysis: complete, mentor-approved.
 3. Phase 5A protocol and Phases 5B-0 to 5B-5 (grid, calibration, champion decision, operations, freeze manifest, final test): complete, mentor-approved. The test partition is closed.
 4. Phase 5C, final delivery (final report, executive summary, documentation, figures, post-hoc missed-fraud analysis): complete, mentor-approved (2026-12-01).
-5. Phase 5C-d, a read-only results dashboard (`app/`): implemented; mentor review pending. The public link will be added here after deployment.
+5. Phase 5C-d, a read-only results dashboard (`app/`, deployed at [https://minhduc-fraudguard.streamlit.app/](https://minhduc-fraudguard.streamlit.app/)): complete, mentor-approved (2026-12-01).
+
+**Final status: the project is complete.** Possible next steps (rolling-origin evaluation on more periods, monitoring and recalibration rules, a measured cost model) are optional and listed in the final report, Section 11.
 
 **Out of scope:** No stored models or serving system. The read-only results dashboard (Phase 5C-d, `app/`) shows only the committed result files. Every model is refitted deterministically from code and data.
 

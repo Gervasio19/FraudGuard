@@ -7,7 +7,7 @@
 - **Detection.** On the held-out test period (52 frauds, ~6 evening hours of one day, 2013 public dataset), the chosen Logistic Regression model put 37 of the 52 frauds (71%) into its top 50 alerts and 41 (79%) into its top 100.
 - **Ranking quality.** Its average precision was 0.695 (95% interval [0.497, 0.860]), against 0.0012 for a model that ranks at random.
 - **Simple model kept.** A more complex gradient-boosting model scored +0.053 higher in average precision, but the pre-registered intervals for that difference all include zero. In practice the two models caught the same frauds within one or two.
-- **Ceiling.** Even at 500 alerts, both models caught at most ~81% of the test frauds (42–43 of 52). A post-hoc look (exploratory, after test results were seen) found that 9 of the 52 test frauds looked like ordinary transactions to both models.
+- **Ceiling.** Even at 500 alerts, the two models caught only 81–83% (42–43 of 52; LR-10 and HGB-14) of the test frauds. A post-hoc look (exploratory, after test results were seen) found that 9 of the 52 test frauds looked like ordinary transactions to both models.
 - **Probabilities.** About 30% more frauds occurred than both models' probabilities predicted, so probability-based rules would need recalibration before use.
 
 ![Fixed-K recall](../reports/figures/phase5c_fixed_k_recall.png)
@@ -27,4 +27,4 @@ None of these are observed business results.
 2. **Data.** The features are anonymized PCA components of a public dataset; deployment would need its own data, labels and monitoring.
 3. **Assumptions.** Capacities, SLAs and costs are assumed [H].
 
-**More:** [Final report](FINAL_REPORT.md) · [README](../README.md) · [Reproducibility guide](REPRODUCIBILITY.md)
+**More:** [Live results dashboard](https://minhduc-fraudguard.streamlit.app/) (read-only; may take about 30 seconds to wake) · [Final report](FINAL_REPORT.md) · [README](../README.md) · [Reproducibility guide](REPRODUCIBILITY.md)

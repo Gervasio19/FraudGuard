@@ -24,7 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from delivery_registry import EXECUTIVE, FINAL, PROJECT_ROOT, README, REPRO, _json, registry  # noqa: E402
 
-TEST_FIGURES = (r"0\.695", r"0\.748", r"\+0\.053", r"\b71%", r"\b79%", r"\b81%", r"\b37 of the 52",
+TEST_FIGURES = (r"0\.695", r"0\.748", r"\+0\.053", r"\b71%", r"\b79%", r"\b81%", r"\b81–83%", r"\b37 of the 52",
                 r"\b9 of the 52", r"30% more frauds")
 SCOPE = (r"\b52 (test )?frauds", r"evening hours", r"\b2013\b")  # full scope: all three
 SHORT_TAG = (r"(?i)\btest\b", r"\b52\b")  # short tag: "test" plus the fraud count
