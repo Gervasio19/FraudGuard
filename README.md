@@ -18,9 +18,9 @@ FraudGuard is an educational portfolio project on machine learning for credit-ca
   - At equal alert volume, the two models catch the same frauds within one.
   - See [docs/reports/PHASE_5B_3_REPORT.md](docs/reports/PHASE_5B_3_REPORT.md).
 - **Phase 5B-4** (protocol step 5 completion and the W1 → W2 decision replay, step 8): **COMPLETED — MENTOR APPROVED** (2026-12-01). Implementation in `90cbe1a` and `14a5905`; 461/461 tests pass. LR-10 remains the champion; the replay is a diagnostic and cannot change it. Every operational scenario in it is hypothetical. See [docs/reports/PHASE_5B_4_REPORT.md](docs/reports/PHASE_5B_4_REPORT.md).
-- **Phase 5B-5a + 5B-5b** (guarded test runner and frozen manifest, protocol step 9): technically completed, mentor review pending (2026-12-01). Code in `ca103cf`; the frozen manifest is `reports/phase5_freeze_manifest.json`. No test row has been scored.
-- **Phase 5B-5c** (final test evaluation, protocol step 11): technically completed, mentor review pending (2026-12-01). Run once with the frozen pipelines after the step-10 acknowledgment (`d84c447`). Test (42,721 rows, 52 frauds; hours 18–23 of day 2 only): LR-10 AP 0.695 [0.497, 0.860]; Recall@100 0.79; HGB-14 − LR-10 ΔAP +0.053 with intervals containing 0. LR-10 remains the champion. See [docs/reports/PHASE_5B_5_REPORT.md](docs/reports/PHASE_5B_5_REPORT.md).
-- Next: mentor review of Phase 5B-5. Phase 5C has not started.
+- **Phase 5B-5a + 5B-5b** (guarded test runner and frozen manifest, protocol step 9): **COMPLETED — MENTOR APPROVED** (2026-12-01). Code in `ca103cf`; the frozen manifest is `reports/phase5_freeze_manifest.json`.
+- **Phase 5B-5c** (final test evaluation, protocol step 11): **COMPLETED — MENTOR APPROVED** (2026-12-01); the test partition is now closed. Run once with the frozen pipelines after the step-10 acknowledgment (`d84c447`). Test (42,721 rows, 52 frauds; hours 18–23 of day 2 only): LR-10 AP 0.695 [0.497, 0.860]; Recall@100 0.79; HGB-14 − LR-10 ΔAP +0.053 with intervals containing 0. LR-10 remains the champion. See [docs/reports/PHASE_5B_5_REPORT.md](docs/reports/PHASE_5B_5_REPORT.md).
+- Next: the Phase 5C requirements discussion (final portfolio delivery). Phase 5C has not started.
 
 Details: [Roadmap](#roadmap) and [docs/WORK_LOG.md](docs/WORK_LOG.md).
 

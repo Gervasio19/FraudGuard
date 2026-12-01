@@ -1,6 +1,7 @@
 # Phase 5B-5 Report — Freeze Manifest, Test-Scope Acknowledgment and the Final Test Evaluation
 
-> **Status (2026-12-01): TECHNICALLY COMPLETED — MENTOR REVIEW PENDING.** Protocol Section 4.2 steps 9–11. Runner and synthetic tests in `ca103cf` (5B-5a); frozen manifest in `e270220` (5B-5b, step 9); test-scope acknowledgment and approval in `d84c447` (step 10); the single guarded test run (step 11, 5B-5c) completed on its **first attempt** with no guard refusal, no hard stop and no deviation. 515/515 tests pass. Formal mentor review of the test results is pending and not claimed.
+> **Status (2026-12-01): COMPLETED — MENTOR APPROVED (2026-12-01).** Mentor findings in Section 7. The test partition is now **closed**.
+> *Superseded status (technical completion, `87b548c`):* TECHNICALLY COMPLETED — MENTOR REVIEW PENDING. Protocol Section 4.2 steps 9–11. Runner and synthetic tests in `ca103cf` (5B-5a); frozen manifest in `e270220` (5B-5b, step 9); test-scope acknowledgment and approval in `d84c447` (step 10); the single guarded test run (step 11, 5B-5c) completed on its **first attempt** with no guard refusal, no hard stop and no deviation. 515/515 tests pass. Formal mentor review of the test results is pending and not claimed.
 > **Result type:** **final** results on the test partition (42,721 rows, 52 frauds), scored once with the frozen pipelines. **The champion is unchanged: LR-10.** Test results never feed back into any decision.
 > **Results file:** `reports/phase5_final_test_results.json` (402,517 bytes; under the 5 MB target). Label-free stage: `reports/phase5b5_label_free_stage.json`. Run lock: `reports/phase5b5_run_lock.json`. Manifest: `reports/phase5_freeze_manifest.json`.
 > **Evidence labels:** every number below is `observed_dataset`, `model_generated`, `assumed_scenario_input` or `simulated_outcome`. The last two are **hypothetical [H]**: capacities, SLAs and the review-cost ratio R are assumed, not observed, and costs are in review units, not money. No hypothetical scenario below is an observed business outcome.
@@ -199,6 +200,20 @@ The two models remain operationally within about one fraud of each other, as on 
 
 **Tests.** 515/515 pass (`unittest`, `-W error::FutureWarning`), rerun after the test. The 5B-5 suites are synthetic only. After the run (lock already `completed`), this report was added to the documents checked by `tests/test_hypothetical_disclosure.py`; no test was added or removed, and no runner code changed.
 
-## 7. Mentor review
+## 7. Mentor review (2026-12-01)
 
-Pending. Not started: Phase 5C. `docs/FINAL_REPORT.md` remains a placeholder.
+**Status: COMPLETED — MENTOR APPROVED** (2026-12-01). *Earlier status:* pending.
+
+**Mentor findings (recorded as given):**
+- **Execution:** steps 9–11 were executed exactly as pre-registered: one attempt, lock `completed`; the label-free hash was recorded before the join and re-verified; the run started after the acknowledgment commit; no deviation.
+- **Interpretation:** honest and correctly hedged. The headline (H1–H3) leads. The AP drop from 0.85 to 0.70 is explained by selection optimism on validation, the hour-42 burst and hard-to-detect frauds. H3 is reported as "no evidence of a difference", not as equivalence or LR superiority. The block-bootstrap intervals are flagged as approximate and possibly anti-conservative. The hypothetical labels are kept.
+
+**Key final findings carried into Phase 5C:**
+1. A recall ceiling of about 81%: about 10 test frauds score like normal traffic.
+2. LR-10 and HGB-14 are operationally within 1–2 frauds of each other.
+3. Persistent under-prediction: O/E ≈ 1.3, and the CBB interval excludes 1.
+4. Test alert volume is below validation's, partly because of lower traffic.
+
+**The test partition is now closed.** It must never be re-scored for development, tuning, model changes or threshold changes.
+
+Not started: Phase 5C. `docs/FINAL_REPORT.md` remains a placeholder.
