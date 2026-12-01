@@ -11,14 +11,14 @@
 | Freeze manifests and their template | `docs/templates/phase5_freeze_manifest.template.json`; a frozen copy committed before any test scoring (protocol Section 4.2, step 9) |
 | Requirements and reproducibility documentation | `requirements.txt`, `requirements-notebook.txt`, `README.md`, `data/README.md`, this file |
 | Source code, tests, documentation | `src/`, `tests/`, `docs/` |
-| Empty-directory placeholders | `data/raw/.gitkeep`, `data/processed/.gitkeep`, `artifacts/.gitkeep`, `reports/figures/.gitkeep` |
+| Empty-directory placeholders | `data/raw/.gitkeep`, `data/processed/.gitkeep`, `reports/figures/.gitkeep` (the empty `artifacts/` and `app/` folders were removed in Phase 5C: no stored models or serving app; owner decision) |
 
 ## What is never tracked
 
 | Not tracked | How it is enforced |
 |---|---|
 | Raw dataset (`data/raw/creditcard.csv`) and processed data | `.gitignore`: `/data/raw/*`, `/data/processed/*` |
-| Fitted models | `.gitignore`: `/artifacts/*`, `*.pkl`, `*.pickle`, `*.joblib`, `*.h5`, `*.keras`, `*.pt`, `*.pth`, `*.onnx` |
+| Fitted models (never stored; every model is refitted from code and data) | `.gitignore`: `/artifacts/`, `*.pkl`, `*.pickle`, `*.joblib`, `*.h5`, `*.keras`, `*.pt`, `*.pth`, `*.onnx` |
 | Large intermediate arrays (prediction or score vectors) | `.gitignore`: `*.npy`, `*.npz`, `*.parquet`, `*.feather` |
 | Local caches, environments, machine-specific files | `.gitignore`: `.venv/`, `venv/`, `env/`, `__pycache__/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`, `.ipynb_checkpoints/`, `.env*`, IDE and OS files |
 

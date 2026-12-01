@@ -29,8 +29,7 @@ __pycache__/
 !/data/README.md
 
 # Generated artifacts and temporary model files
-/artifacts/*
-!/artifacts/.gitkeep
+/artifacts/
 *.pkl
 *.pickle
 *.joblib

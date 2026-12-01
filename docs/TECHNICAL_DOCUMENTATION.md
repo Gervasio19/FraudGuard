@@ -2,7 +2,7 @@
 
 Reference for implemented and tested components. Methodology and status live in `docs/PROJECT_CONTEXT.md`, and experiment history and results in `docs/WORK_LOG.md`. This file describes only code that exists and is covered by tests.
 
-Status: covers Phase 4a (chronological split), Phase 4b (baseline modeling, committed in `4b5b94b`) and Phase 4c (threshold analysis and temporal stability, approved and committed in `cffc32c`), plus the Phase 5B-0 infrastructure modules (settings, ranking score, E2 blocks, reproducibility) and the Phase 5B-1 modules (`T_fit`/`T_cal` sub-partitions, E2 usability, three-track Phase 4 continuity; committed in `aa4e63a`) and the Phase 5B-2 modules (`log1p(Amount)` feature, fixed-K capacity metrics, experiments E0–E3, 28-configuration grid; committed in `e4f60ee`) and the Phase 5B-3 modules (calibration, block bootstrap, criteria E1/E2, champion rule, practical relevance, evidence classes; implemented 2026-11-14, awaiting mentor review).
+Status (2026-12-01, Phase 5C): covers every implemented stage: Phase 4 (chronological split, baselines, threshold analysis), the Phase 5B-0 infrastructure, 5B-1 to 5B-3 (sub-partitions, grid, calibration, bootstrap, criteria E1/E2, champion rule), 5B-4 (queue, per-R thresholds, W1 → W2 replay), 5B-5 (freeze manifest, guards, the guarded test runner) and the Phase 5C post-hoc analysis, figures and read-only verification. Earlier phases are committed and mentor-approved; Phase 5C is pending mentor review.
 
 ## Running
 
@@ -17,11 +17,37 @@ python -m src.models.run_phase5b1                # Phase 5B-1 (--output PATH)
 python -m src.models.run_phase5b2                # Phase 5B-2 experiments E0-E3 (--output PATH; about 65 s)
 python -m src.models.run_phase5b2_grid           # Protocol 4.2 step 2: 28-configuration grid (--output PATH; about 4 min)
 python -m src.models.run_phase5b3                # Phase 5B-3: calibration, E1/E2, champion decision (--output PATH, --figures-dir PATH)
+python -m src.models.run_phase5b4                # Phase 5B-4: queue, per-R thresholds, W1 -> W2 replay (--output PATH, --figures-dir PATH)
+python -m src.models.phase5b5_freeze             # step 9: build the freeze manifest (refuses if it exists or the tree is dirty)
+python -m src.models.run_phase5b5_test           # step 11: guarded single test run (already run; now refuses by design)
+python -m src.reproducibility.verify_final       # read-only check of the committed final-test record
+python -m src.analysis.phase5c_missed_frauds     # Phase 5C post-hoc missed-fraud analysis (verification gate first)
+python -m src.visualization.phase5c_figures      # Phase 5C figures from the committed JSON files
 ```
+
+Every command and its expected output is in `docs/REPRODUCIBILITY.md`.
 
 Both runners read `data/raw/creditcard.csv` by default. They write `reports/phase4b_baseline_results.json` (about 5 seconds) and `reports/phase4c_threshold_results.json` (about 9.5 MB, about 3 seconds).
 
 ## Data flow
+
+End to end (Phase 5, protocol Section 4.2 steps 1–11):
+
+```mermaid
+flowchart TD
+  CSV["data/raw/creditcard.csv<br/>(SHA-256 checked)"] --> SPLIT["split by Time<br/>T_fit / T_cal / validation / test"]
+  SPLIT --> GRID["28 configurations fitted on T_fit<br/>scored on T_cal + validation (in memory)"]
+  GRID --> SEL["step 3: max validation AP per family<br/>LR-10, HGB-14"]
+  SEL --> CAL["step 4: sigmoid on T_cal"]
+  CAL --> OPS["step 5: fixed-K, queue, per-R thresholds [H]"]
+  CAL --> GATES["steps 6–7: E1 + E2 → champion LR-10"]
+  GATES --> REPLAY["step 8: W1 → W2 replay (diagnostic)"]
+  OPS --> FREEZE["step 9: freeze manifest"]
+  GATES --> FREEZE
+  FREEZE --> ACK["step 10: acknowledgment commit"]
+  ACK --> TEST["step 11: guarded test run<br/>refit gate → score → label-free hash → join labels → metrics"]
+  TEST --> POST["Phase 5C: post-hoc analysis (verified recomputation; descriptive only)"]
+```
 
 ```
 CSV ──► DatasetConfig (column roles)
@@ -314,6 +340,80 @@ Mentor decisions D1–D8 (2026-11-14) govern this phase. E1 and E2 are the only 
 - The result is refused by `require_disclosed` unless every section carries an evidence class.
 - `Replicates` holds the replicate counts; real runs use `frozen_replicates()` (5,000 / 2,000 / 2,000 / 5,000). Smaller values are for synthetic tests only.
 
+## Phase 5B-4 modules (step 5 completion and the W1 → W2 replay)
+
+### `src/evaluation/queue.py` (protocol Sections 9.3–9.5)
+- `simulate_queue` runs the online priority queue with the Section 9.3 event ordering (first slot t0 + Δ; inclusive SLA; expiry before selection; idle slots lost; expired vs censored at period end; optional drain). It reads scores, `Time` and file position only, never a label.
+- `queue_metrics` adds the labels: recall within SLA, precision, delays (mean, P90), expired and censored counts, peak backlog, value captured, drain sensitivity. `oracle_scores` gives the label-as-score ceiling.
+- `bucketed_top_k` / `bucketed_metrics`: the Section 9.4 cross-check (validation only).
+
+### `src/evaluation/cost_thresholds.py` (Sections 6.6, 8.2) — scenario inputs are hypothetical [H]
+- `select_cost_threshold` is owner decision D3: candidates are the unique scores plus "review none"; the rule is `score >= t`; cost ties go to the higher threshold.
+- `bayes_alert_mask` alerts when the calibrated logit is at least logit(1/R). `per_r_thresholds` reports both thresholds, break-even R and the classical FP/FN appendix.
+
+### `src/models/phase5b4_replay.py` and `src/models/run_phase5b4.py`
+- W1-only decisions, the replay champion, Q1/Q2 measurement on W2, the Q3 procedure bootstrap per family (D2), and the W2 queue with leave-one-15-min-block-out and leave-one-burst-out ranges (`queue_with_ranges`, `fraud_bursts`: gaps ≤ 300 s).
+- The runner stops if any recomputed score summary or calibrator differs from the records, or if flipping W2 labels changes a frozen W1 decision.
+
+## Phase 5B-5 modules (freeze manifest and the final test)
+
+### `src/models/phase5b5_plan.py`
+- The frozen test plan as code: headline H1–H3 (D11), the failed-run rule (D12), decisions D1–D12, carry-forward checks CF1–CF4, the not-run list and the test replicate counts.
+- The conventions block. The manifest validator requires the manifest's copies to equal this module.
+
+### `src/reproducibility/manifest.py` (freeze-manifest schema 2)
+- `validate_freeze_manifest(manifest, require_acknowledgement)` checks the step-9 decisions: pair, champion, calibrators, validation K edges, empirical and Bayes thresholds per R, pinned file hashes, a clean tree. The acknowledgment fields must be all empty or all complete.
+- `differences_outside_acknowledgement` implements D2: the step-10 commit may change only five fields.
+
+### `src/models/phase5b5_freeze.py`
+- Builds `reports/phase5_freeze_manifest.json` from the pinned 5B-2/5B-3/5B-4 result files, with cross-checks. It fits nothing.
+
+### `src/models/phase5b5_guard.py`
+- `check_preconditions` is the refusal matrix, run before any data read: the manifest is committed, frozen, valid and acknowledged; changes since the freeze commit are in acknowledgment fields only; the tree is clean; guarded code is unchanged since the code commit; pinned files match; the run lock permits the attempt.
+- `RunLock` is the two-phase lock: started → label_free_done → labels_joined → completed / failed, with the D12 rerun rules.
+- `SealedLabels` raises on any label access until the label-free stage is hashed and `labels_joined` is recorded.
+
+### `src/models/run_phase5b5_test.py`
+- `execute` splits by `Time` and seals the test labels, then:
+  1. refits LR-10 and HGB-14 and applies the refit gate D8 (exact summaries and A/B);
+  2. scores test once;
+  3. writes and hashes the label-free stage (test K edges, alert and reviewed-set hashes, CF1 drift);
+  4. joins the labels;
+  5. computes the headline and secondary metrics, re-checking every set against its label-free hash.
+- `guarded_run` wraps it with the preconditions, the lock and the final write.
+
+## Phase 5C modules
+
+### `src/analysis/phase5c_missed_frauds.py` — post-hoc, exploratory, after test results were seen
+- **Verification gate, before any test label is read:**
+  1. refit gate D8;
+  2. the rebuilt label-free stage equals the committed one;
+  3. after release, test AP and TP@K equal the final results exactly.
+- It stops on any mismatch. The run lock, the manifest and the final results are only read (SHA-256 checked before and after).
+- **Output:** a descriptive profile (time, amount, burst, rank, calibrated p) of the frauds missed by both models at K = 500 and K = 100, on test and validation, plus exact PR points. Nothing in `src/models` imports it.
+
+### `src/visualization/phase5c_figures.py`
+- Four figures from the committed JSON files only: fixed-K recall (validation vs test), AP summary with intervals, test PR curves, and the missed-fraud plot.
+
+### `src/reproducibility/verify_final.py`
+- A read-only check, with no data read, that the manifest is valid and acknowledged, the lock shows one completed attempt with the right markers, and the label-free, final-result and manifest hashes agree.
+
+## Result files
+
+| File | Stage | Evidence classes | Size |
+|---|---|---|---|
+| `reports/phase4b_baseline_results.json` | Phase 4b | model-generated | 5 KB |
+| `reports/phase4c_threshold_results.json` | Phase 4c | model-generated | 9.1 MB (documented exception) |
+| `reports/phase5b1_results.json` | 5B-1 | observed, model-generated | 14 KB |
+| `reports/phase5b2_results.json`, `phase5b2_grid_results.json` | 5B-2 | model-generated | 123 KB, 792 KB |
+| `reports/phase5b3_results.json` | 5B-3 | all four (scenarios labelled [H]) | 318 KB |
+| `reports/phase5b4_results.json` | 5B-4 | all four (scenarios labelled [H]) | 444 KB |
+| `reports/phase5_freeze_manifest.json` | step 9–10 | decisions only, no metrics | 30 KB |
+| `reports/phase5b5_label_free_stage.json`, `phase5b5_run_lock.json` | step 11 | label-free record; lock | 32 KB, 1 KB |
+| `reports/phase5_final_test_results.json` | step 11 (final) | all four (scenarios labelled [H]) | 403 KB |
+| `reports/phase5c_posthoc_missed_frauds.json` | Phase 5C (post-hoc) | observed, model-generated | 61 KB |
+| `reports/environment_manifest.json` | 5B-0 | environment record | 3 KB |
+
 ## Adding a dataset
 
 1. Add a `DatasetConfig` with the target, the features or exclusions, and optionally a time column and duplicate-group columns.
@@ -341,7 +441,13 @@ Feature columns must be numeric and finite. Categorical encoding and imputation 
 | `tests/test_phase5b3_bootstrap.py` | 20 | Block bootstrap schemes, exact duration, pinned seeded draws, inclusion weights; weighted AP / TP@K equal the expanded resample; pairing and zero-fraud handling; jackknife; dependence diagnostic; E1 gate; champion truth table and two-input signature |
 | `tests/test_phase5b3_e2.py` | 11 | E2 gate boundaries; re-selection on the selection half only; held-out-label independence of the selection; not-estimable path; undefined case refused |
 | `tests/test_phase5b3_run.py` | 19 | Runner end to end on synthetic data (evidence classes, gates-only decision, test isolation, rerun identity, figures, grid-mismatch stop); practical relevance by hand; recorded-results regression |
+| `tests/test_phase5b4_step5.py` | 24 | Queue toy cases Q1–Q5, label-free reviewed sets, backlog, bucketed top-k, D3 threshold rule, Bayes and break-even identities, part-A runner hard stops |
+| `tests/test_phase5b4_replay.py` | 16 | W2 label-flip invariance, champion isolation, procedure bootstrap, leave-one-out ranges |
+| `tests/test_phase5b5_guard.py` | 28 | Refusal matrix in temporary Git repositories, D12 lock and rerun rules, sealed labels |
+| `tests/test_phase5b5_runner.py` | 21 | Freeze builder cross-checks; synthetic `execute`: headline, sections, label sentinel, label permutation, hard stops, end-to-end guarded run |
+| `tests/test_phase5c_posthoc.py` | 10 | Post-hoc verification gate (stops before labels), group definitions, PR points vs AP, isolation, `verify_final` |
+| `tests/test_delivery_consistency.py` | 4 | Key numbers in README / executive summary / final report equal the result files; scope and H1 context rule; stated test count |
 | `tests/test_hypothetical_disclosure.py` | 13 | Evidence classes; scenario content outside hypothetical blocks rejected; living documents, Phase 5B-3 work-log entries, notebooks and the scenario figure disclose hypothetical scenarios; frozen hash unchanged |
-| `tests/test_reproducibility.py` | 24 | Dataset check (missing, mismatch, ok, exit codes) on temporary files; strict JSON; absolute-path detection; no personal paths in code and onboarding docs; size policy; exact pins; environment manifest; freeze-manifest template, drift guard and frozen-status rules |
+| `tests/test_reproducibility.py` | 29 | Dataset check (missing, mismatch, ok, exit codes) on temporary files; strict JSON; absolute-path detection; no personal paths in code and onboarding docs; size policy; exact pins; environment manifest; freeze-manifest schema 2: template, drift guard, frozen-status rules, acknowledgment rules |
 
-Real-data tests are skipped when `data/raw/creditcard.csv` is absent. `TestSyntheticFittedIntegration` is the only Phase 5B-0 test that fits models, and only on synthetic arrays. Phase 5B-1 tests fit the continuity LR on synthetic data; none reads a test-partition label. Phase 5B-2 tests fit E0–E3 on synthetic data, plus one real-data recomputation that removes test rows first. The grid tests fit all 28 configurations on synthetic data only. The Phase 5B-3 tests fit the 28 configurations and the calibrators on synthetic data; their real-data checks read the recorded result file only. The full suite has 421 tests (334 before Phase 5B-3; 275 before Phase 5B-2; 316 after part I).
+Real-data tests are skipped when `data/raw/creditcard.csv` is absent. `TestSyntheticFittedIntegration` is the only Phase 5B-0 test that fits models, and only on synthetic arrays. Phase 5B-1 tests fit the continuity LR on synthetic data; none reads a test-partition label. Phase 5B-2 tests fit E0–E3 on synthetic data, plus one real-data recomputation that removes test rows first. The grid tests fit all 28 configurations on synthetic data only. The Phase 5B-3 tests fit the 28 configurations and the calibrators on synthetic data; their real-data checks read the recorded result file only. The 5B-4, 5B-5 and 5C tests fit models on synthetic data only. The full suite has 529 tests (421 after Phase 5B-3; 461 after 5B-4; 515 after 5B-5).

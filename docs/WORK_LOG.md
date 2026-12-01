@@ -2,7 +2,8 @@
 
 ## Current status
 
-- **Current phase:** Phase 5 — **Phase 5B-5 (protocol steps 9–11): COMPLETED — MENTOR APPROVED (2026-12-01).** The test partition is closed. Champion: **LR-10**. Next: the Phase 5C requirements discussion (final portfolio delivery). No Phase 5C work until it is approved. See the Phase 5B-5 approval entry below and `docs/reports/PHASE_5B_5_REPORT.md` (Section 7).
+- **Current phase:** **Phase 5C (final portfolio delivery): TECHNICALLY COMPLETED — MENTOR REVIEW PENDING (2026-12-01).** Post-hoc missed-fraud analysis, figures and read-only verification in `c05ebe9`; documentation set and consistency test in the following commit (see `git log`). 529 tests. No frozen decision, result file or champion changed. See the Phase 5C session below.
+- *Previous status line (Phase 5B-5 approval):* Phase 5 — **Phase 5B-5 (protocol steps 9–11): COMPLETED — MENTOR APPROVED (2026-12-01).** The test partition is closed. Champion: **LR-10**. Next: the Phase 5C requirements discussion (final portfolio delivery). No Phase 5C work until it is approved. See the Phase 5B-5 approval entry below and `docs/reports/PHASE_5B_5_REPORT.md` (Section 7).
 - *Previous status line (5B-5c technical completion, `87b548c`):* Phase 5B-5 (freeze manifest, test-scope acknowledgment, final test evaluation; protocol steps 9–11): TECHNICALLY COMPLETED — MENTOR REVIEW PENDING (2026-12-01). *(Resolved: approved 2026-12-01.)* Code `ca103cf`; manifest `e270220`; acknowledgment `d84c447`; the single guarded test run completed on its first attempt (lock: started → label_free_done → labels_joined → completed; no deviation). Headline (final, test): LR-10 AP 0.695 [CBB 15 min 0.497–0.860]; P@50 0.74 / R@50 0.71, P@100 0.41 / R@100 0.79 (no ties); ΔAP HGB − LR +0.053, every CBB {10, 15, 30} interval contains 0. **Champion unchanged: LR-10.** 515/515 tests. See `docs/reports/PHASE_5B_5_REPORT.md`. Phase 5C not started.
 - *Previous status line (5B-5a + 5B-5b):* Phase 5 — **Phase 5B-5a + 5B-5b (guarded test runner and frozen manifest, protocol step 9): TECHNICALLY COMPLETED — MENTOR REVIEW PENDING (2026-12-01).** Code and synthetic tests in `ca103cf`; the frozen manifest `reports/phase5_freeze_manifest.json` records that code commit and is committed separately (see `git log`). 515/515 tests. **No test row has been scored or labelled.** Next, only after mentor review: the step-10 acknowledgment commit, then Phase 5B-5c (the single test run and the report), on a separate prompt.
 - *Previous status line (Phase 5B-4 approval):* Phase 5 — **Phase 5B-4 (completion of protocol step 5 and the W1 → W2 decision replay of step 8): COMPLETED — MENTOR APPROVED (2026-12-01).** Implementation in `90cbe1a` (part A) and `14a5905` (part B, report, docs); technical closure in `c69d89e`; 461/461 tests; reproducibility verified. The four non-pre-registered conventions (report Section 10) are approved. Champion unchanged: **LR-10**. All capacity, SLA and R values are hypothetical [H]. See the Phase 5B-4 approval entry below and `docs/reports/PHASE_5B_4_REPORT.md` (Section 11). Next: the Phase 5B-5 requirements discussion (freeze manifest, test-scope acknowledgment, final test evaluation). No implementation and no test-data access until it is approved.
@@ -24,6 +25,31 @@
 - **Key commits on branch `main`** (verified 2026-11-08): the Phase 1 remediation (`0459921`), the Phase 2 report (`9b52a8a`), the Phase 3 report (`ac178c3`), the Phase 4 completion (`1f510f7`, `Complete Phase 4 model development and evaluation`) and the Phase 5 design documentation (`a84f94a`, originally `4c463f4`, `docs: finalize approved Phase 5 design documentation`). Use `git log` for the current `HEAD`.
 - **Documentation set:** `README.md`, `docs/PROJECT_CONTEXT.md`, `docs/WORK_LOG.md`, `docs/TECHNICAL_DOCUMENTATION.md` (created in Phase 4b), and `docs/FINAL_REPORT.md` (a pending placeholder, created in Phase 4b). Topic documents: `docs/business_understanding.md`, `docs/validation_strategy.md`. Retrospective phase reports: `docs/reports/` (Phase 1: `phase1_foundation.md`; Phase 2: `phase2_data_understanding.md`; Phase 3: `phase3_data_splitting.md`; Phase 4: `phase4_model_development.md`, committed in `1f510f7`; Phase 5B-0: `PHASE_5B_0_COMPLETION_REPORT.md`; created in the sessions below). Phase 5 protocol: `docs/phase_5a_experimental_protocol.md`. Policy: `docs/result_storage_policy.md`. Dataset: `data/README.md`.
 
+## Phase 5C session — final portfolio delivery (2026-12-01)
+
+Started on the mentor's approval of the Phase 5C plan (2026-12-01): P1–P7 and P9 as recommended; P8 changed to one session with two commits; three additions (context rule for headline numbers, post-hoc safeguards, a "Skills demonstrated" README section). All operational figures are hypothetical [H] where they use assumed inputs.
+
+- **Commit 1 (`c05ebe9`):**
+  - `src/analysis/phase5c_missed_frauds.py`: **post-hoc, exploratory, after test results were seen**. The verification gate runs before any test label is read: D8 refit gate; the rebuilt label-free stage equals the committed one; after release, AP and TP@K equal the final results exactly. The run lock, manifest and final results are read only (SHA-256 unchanged).
+  - Output `reports/phase5c_posthoc_missed_frauds.json` (61 KB). A rerun is byte-identical.
+  - Four figures from JSON only (`reports/figures/phase5c_*.png`).
+  - `src/reproducibility/verify_final.py` (read-only check of the final-test record).
+  - 10 synthetic tests.
+- **Post-hoc findings (descriptive; small counts):**
+  - 9 of 52 test frauds are missed by both models at K = 500, spread over elapsed hours 42–47 (3 in hour 42; 15 of the 18 hour-42 frauds were caught).
+  - Their median ranks are 4,991 (LR) and 3,617 (HGB); every calibrated p is ≤ 0.0012. Amounts range 0–1,096.99 (median 19.95).
+  - 8 of the 9 are members of multi-fraud bursts, 4 of them sharing a burst with a caught fraud.
+  - Validation: 4 of 56, all burst members.
+- **Commit 2 (documentation):**
+  - `docs/FINAL_REPORT.md` (written), `docs/EXECUTIVE_SUMMARY.md`, `docs/REPRODUCIBILITY.md`;
+  - the README rewritten (headline with scope, Skills demonstrated, quickstart);
+  - `docs/TECHNICAL_DOCUMENTATION.md` refreshed (5B-4, 5B-5, 5C modules; data-flow diagram; result-file table);
+  - `tests/test_delivery_consistency.py`: key numbers against the JSON files, the scope and H1 context rule, the stated test count;
+  - the executive summary and reproducibility guide added to the disclosure check;
+  - the empty `app/` and `artifacts/` folders removed (P5), with the storage policy and `.gitignore` updated.
+- **Verified:** Phase 4b/4c runners reproduce their committed files (about 4 s and 3 s). The post-hoc analysis and the figures rerun byte-identically. `verify_final` reports OK.
+- **Next:** mentor review of Phase 5C.
+
 ## Phase 5B-5 mentor approval — COMPLETED — MENTOR APPROVED (2026-12-01)
 
 Documentation-only. No code, result, threshold, calibration parameter or test-partition access changed.
@@ -32,7 +58,7 @@ Documentation-only. No code, result, threshold, calibration parameter or test-pa
 - **Findings:** executed exactly as pre-registered (one attempt, lock `completed`, label-free hash recorded before the join and re-verified, run started after the acknowledgment commit, no deviation). Interpretation honest and correctly hedged: the headline leads; the AP drop 0.85 → 0.70 is explained by validation selection optimism, the hour-42 burst and hard-to-detect frauds; H3 is "no evidence of a difference", not equivalence or LR superiority; block-bootstrap intervals flagged as approximate and possibly anti-conservative; hypothetical labels kept.
 - **Final findings carried into Phase 5C:** recall ceiling about 81% (about 10 frauds score like normal traffic); LR-10 and HGB-14 operationally within 1–2 frauds; persistent under-prediction (O/E ≈ 1.3, CBB excludes 1); test alert volume below validation (partly lower traffic).
 - **The test partition is closed:** it must never be re-scored for development, tuning, model changes or threshold changes.
-- **Next:** the Phase 5C requirements discussion (final portfolio delivery). Plan only until approved.
+- **Next:** the Phase 5C requirements discussion (final portfolio delivery). Plan only until approved. *(Resolved: plan approved and Phase 5C written 2026-12-01; see the session above.)*
 
 ## Phase 5B-5 step 10 and 5B-5c session — acknowledgment and the single test run (2026-12-01)
 
