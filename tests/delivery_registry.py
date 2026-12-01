@@ -49,8 +49,7 @@ def registry() -> list[tuple[str, str, tuple]]:
         ("R@50", f"R@50 {lr_k[50]['recall_at_k']:.2f}", (FINAL,)),
         ("R@100 percent", f"{round(100 * lr_k[100]['recall_at_k'])}%", (EXECUTIVE,)),
         ("R@100", f"R@100 {lr_k[100]['recall_at_k']:.2f}", (FINAL,)),
-        ("recall plateau", f"{plateau[0][0]}–{plateau[1][0]}% ({plateau[0][1]}–{plateau[1][1]} of {n}; "
-                           "LR-10 and HGB-14)", all3),
+        ("recall plateau", f"{plateau[0][0]}–{plateau[1][0]}% ({plateau[0][1]}–{plateau[1][1]} of {n}", all3),
         ("HGB-14 test AP", f"{final['ranking']['average_precision']['HGB-14']:.3f}", (FINAL,)),
         ("dummy AP", f"{final['ranking']['reference_dummy_prior']['average_precision']:.4f}", (EXECUTIVE, FINAL)),
         ("LR O/E", f"{final['calibration']['by_model']['LR']['test']['observed_expected']['ratio']:.2f}", (FINAL,)),
