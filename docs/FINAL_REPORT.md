@@ -183,7 +183,7 @@ The thresholds were frozen on validation and applied unchanged to test.
 - **Features:** anonymized PCA components, fitted on the full two days.
 - **Hypothetical inputs:** every capacity, SLA, review time and cost ratio above is assumed [H].
 - **Prevalence:** a deployment would see a different prevalence and would need its own calibration check.
-- **Deployment would also need:** monitoring of alert volume and O/E, periodic recalibration, and a rule for when to retrain. These were not built here: there are no stored models or serving system. A read-only results dashboard is planned (Phase 5C-d).
+- **Deployment would also need:** monitoring of alert volume and O/E, periodic recalibration, and a rule for when to retrain. These were not built here: there are no stored models or serving system. The read-only results dashboard (Phase 5C-d, `app/`) shows only the committed result files.
 
 ## 7. Post-hoc analysis of frauds missed by both models
 

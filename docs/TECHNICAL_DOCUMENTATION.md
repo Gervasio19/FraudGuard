@@ -2,7 +2,7 @@
 
 Reference for implemented and tested components. Methodology and status live in `docs/PROJECT_CONTEXT.md`, and experiment history and results in `docs/WORK_LOG.md`. This file describes only code that exists and is covered by tests.
 
-Status (2026-12-01, Phase 5C): covers every implemented stage: Phase 4 (chronological split, baselines, threshold analysis), the Phase 5B-0 infrastructure, 5B-1 to 5B-3 (sub-partitions, grid, calibration, bootstrap, criteria E1/E2, champion rule), 5B-4 (queue, per-R thresholds, W1 → W2 replay), 5B-5 (freeze manifest, guards, the guarded test runner) and the Phase 5C post-hoc analysis, figures and read-only verification. Earlier phases are committed and mentor-approved; Phase 5C is pending mentor review.
+Status (2026-12-01, Phase 5C): covers every implemented stage: Phase 4 (chronological split, baselines, threshold analysis), the Phase 5B-0 infrastructure, 5B-1 to 5B-3 (sub-partitions, grid, calibration, bootstrap, criteria E1/E2, champion rule), 5B-4 (queue, per-R thresholds, W1 → W2 replay), 5B-5 (freeze manifest, guards, the guarded test runner) the Phase 5C post-hoc analysis, figures and read-only verification, and the Phase 5C-d read-only results dashboard (`app/`). Phases up to 5C are committed and mentor-approved; Phase 5C-d is pending mentor review.
 
 ## Running
 
@@ -23,6 +23,7 @@ python -m src.models.run_phase5b5_test           # step 11: guarded single test 
 python -m src.reproducibility.verify_final       # read-only check of the committed final-test record
 python -m src.analysis.phase5c_missed_frauds     # Phase 5C post-hoc missed-fraud analysis (verification gate first)
 python -m src.visualization.phase5c_figures      # Phase 5C figures from the committed JSON files
+streamlit run app/streamlit_app.py               # Phase 5C-d dashboard (needs: pip install -r app/requirements.txt)
 ```
 
 Every command and its expected output is in `docs/REPRODUCIBILITY.md`.
@@ -398,6 +399,25 @@ Mentor decisions D1–D8 (2026-11-14) govern this phase. E1 and E2 are the only 
 ### `src/reproducibility/verify_final.py`
 - A read-only check, with no data read, that the manifest is valid and acknowledged, the lock shows one completed attempt with the right markers, and the label-free, final-result and manifest hashes agree.
 
+## Phase 5C-d dashboard (`app/`)
+
+A read-only Streamlit app for viewers. It reads only four committed result files and never imports `src/`, scikit-learn, data or runner code (enforced by `tests/test_dashboard.py`).
+
+| File | Role |
+|---|---|
+| `app/streamlit_app.py` | Entry point: puts the repository root on `sys.path`, then `st.navigation` with five pages |
+| `app/results.py` | Standard-library loader. Whitelist `FILES`: `phase5_final_test_results.json`, `phase5b3_results.json` (validation fixed-K and AP), `phase5b4_results.json` (validation queue [H]), `phase5c_posthoc_missed_frauds.json`. `get(name, "dotted.path")` raises `ResultsError` naming the file and key; page builders (`headline`, `fixed_k_rows`, `queue_rows`, `cost_rows`, `calibration`, `posthoc`, `disclosure`) return plain rows |
+| `app/ui.py` | Palette (LR-10 #257de0, HGB-14 #f47230, oracle / no review grey #7a7a7a, dashed), the [H] banner, scope tags such as "(test, 52 frauds)", the `guarded` page wrapper (a missing file or key becomes `st.error`, not a traceback), Altair line charts |
+| `app/views/*.py` | One `render()` per page: overview, fixed_k, operations (two [H] tabs), calibration, missed_frauds |
+| `app/requirements.txt` | Deployment dependencies: `streamlit==1.67.0` only (it brings pandas and Altair). Streamlit Community Cloud reads this file because it sits next to the entry point |
+
+**Page data sources:**
+- **Overview:** final `headline.H1/H2/H3`, `test_scope`, `ranking`, `champion_record`; 5B-3 `e1_conditional_bootstrap.observed`.
+- **Fixed-K:** final `fixed_k.by_model`; 5B-3 `fixed_k_comparison.by_model`.
+- **Operations [H]:** final `time_based_queue`, `cost`; 5B-4 `step5_time_based_queue`.
+- **Calibration:** final `calibration.by_model.*.test` and `carry_forward_checks.CF3_under_prediction`.
+- **Missed frauds:** the post-hoc file (label, groups, per-fraud rank and time, validation comparison, limitations).
+
 ## Result files
 
 | File | Stage | Evidence classes | Size |
@@ -446,8 +466,9 @@ Feature columns must be numeric and finite. Categorical encoding and imputation 
 | `tests/test_phase5b5_guard.py` | 28 | Refusal matrix in temporary Git repositories, D12 lock and rerun rules, sealed labels |
 | `tests/test_phase5b5_runner.py` | 21 | Freeze builder cross-checks; synthetic `execute`: headline, sections, label sentinel, label permutation, hard stops, end-to-end guarded run |
 | `tests/test_phase5c_posthoc.py` | 10 | Post-hoc verification gate (stops before labels), group definitions, PR points vs AP, isolation, `verify_final` |
-| `tests/test_delivery_consistency.py` | 4 | Key numbers in README / executive summary / final report equal the result files; scope and H1 context rule (full scope, short tag "test" + fraud count, or a scoped section; revised at the Phase 5C approval); stated test count |
+| `tests/test_dashboard.py` | 11 | Dashboard loader against the JSON files; missing file, invalid JSON and missing key; import and file-name isolation of `app/`; no currency symbol; [H] banners; exact Streamlit pin; smoke test of every page via `streamlit.testing` with the registry numbers, the labels and a missing-file case (skipped without Streamlit) |
+| `tests/test_delivery_consistency.py` | 4 | Key numbers in README / executive summary / final report equal the result files (registry in `tests/delivery_registry.py`, shared with the dashboard test); scope and H1 context rule (full scope, short tag "test" + fraud count, or a scoped section; revised at the Phase 5C approval); stated test count |
 | `tests/test_hypothetical_disclosure.py` | 13 | Evidence classes; scenario content outside hypothetical blocks rejected; living documents, Phase 5B-3 work-log entries, notebooks and the scenario figure disclose hypothetical scenarios; frozen hash unchanged |
 | `tests/test_reproducibility.py` | 29 | Dataset check (missing, mismatch, ok, exit codes) on temporary files; strict JSON; absolute-path detection; no personal paths in code and onboarding docs; size policy; exact pins; environment manifest; freeze-manifest schema 2: template, drift guard, frozen-status rules, acknowledgment rules |
 
-Real-data tests are skipped when `data/raw/creditcard.csv` is absent. `TestSyntheticFittedIntegration` is the only Phase 5B-0 test that fits models, and only on synthetic arrays. Phase 5B-1 tests fit the continuity LR on synthetic data; none reads a test-partition label. Phase 5B-2 tests fit E0–E3 on synthetic data, plus one real-data recomputation that removes test rows first. The grid tests fit all 28 configurations on synthetic data only. The Phase 5B-3 tests fit the 28 configurations and the calibrators on synthetic data; their real-data checks read the recorded result file only. The 5B-4, 5B-5 and 5C tests fit models on synthetic data only. The full suite has 529 tests (421 after Phase 5B-3; 461 after 5B-4; 515 after 5B-5).
+Real-data tests are skipped when `data/raw/creditcard.csv` is absent. `TestSyntheticFittedIntegration` is the only Phase 5B-0 test that fits models, and only on synthetic arrays. Phase 5B-1 tests fit the continuity LR on synthetic data; none reads a test-partition label. Phase 5B-2 tests fit E0–E3 on synthetic data, plus one real-data recomputation that removes test rows first. The grid tests fit all 28 configurations on synthetic data only. The Phase 5B-3 tests fit the 28 configurations and the calibrators on synthetic data; their real-data checks read the recorded result file only. The 5B-4, 5B-5 and 5C tests fit models on synthetic data only. The full suite has 540 tests (421 after Phase 5B-3; 461 after 5B-4; 515 after 5B-5; 529 after 5C). The four dashboard smoke tests need Streamlit (`pip install -r app/requirements.txt`) and are skipped without it.

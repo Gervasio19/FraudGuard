@@ -38,6 +38,7 @@ FraudGuard is an educational portfolio project on ranking credit-card transactio
 
 ```
 FraudGuard/
+├── app/             read-only results dashboard (Streamlit; reads committed result JSON only)
 ├── data/            dataset instructions (the CSV is never committed); see data/README.md
 ├── docs/            final report, executive summary, protocol, phase reports, reproducibility guide
 ├── notebooks/       01_data_understanding.ipynb (exploration)
@@ -55,6 +56,7 @@ python -m pip install -r requirements.txt
 python -m src.reproducibility.dataset          # SHA-256 check: prints OK
 python -m unittest discover -s tests           # about 5 minutes
 python -m src.reproducibility.verify_final     # checks the committed final-test record (reads no data)
+python -m pip install -r app/requirements.txt && streamlit run app/streamlit_app.py   # results dashboard (no dataset needed)
 ```
 
 The full beginner walkthrough, every command in order, the expected outputs and runtimes, and troubleshooting are in [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
@@ -104,9 +106,9 @@ Simulated savings, hypothetical costs and assumed capacities are never actual bu
 2. Phase 4, baselines and threshold analysis: complete, mentor-approved.
 3. Phase 5A protocol and Phases 5B-0 to 5B-5 (grid, calibration, champion decision, operations, freeze manifest, final test): complete, mentor-approved. The test partition is closed.
 4. Phase 5C, final delivery (final report, executive summary, documentation, figures, post-hoc missed-fraud analysis): complete, mentor-approved (2026-12-01).
-5. Phase 5C-d, a read-only results dashboard: planned (optional follow-up approved by the owner).
+5. Phase 5C-d, a read-only results dashboard (`app/`): implemented; mentor review pending. The public link will be added here after deployment.
 
-**Out of scope:** No stored models or serving system. A read-only results dashboard is planned (Phase 5C-d). Every model is refitted deterministically from code and data.
+**Out of scope:** No stored models or serving system. The read-only results dashboard (Phase 5C-d, `app/`) shows only the committed result files. Every model is refitted deterministically from code and data.
 
 ## Dataset and license note
 

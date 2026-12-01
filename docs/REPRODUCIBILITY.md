@@ -62,6 +62,7 @@ python -m unittest discover -s tests
 
 - **Expected:** `Ran 540 tests … OK`. The suite uses the built-in `unittest`; pytest is not needed.
 - **Without the dataset**, the real-data test classes are reported as skipped.
+- **Without Streamlit**, the four dashboard smoke tests are skipped. Install it with `python -m pip install -r app/requirements.txt` (Section 9).
 - Every test that fits a model on purpose uses small synthetic data. The real-data tests only check partition counts and refit the Phase 4 model against its committed result.
 
 ## 6. Rerun the development stages, in order
@@ -129,7 +130,26 @@ Expected: `OK: manifest valid and acknowledged; one completed run; label-free st
 - the run lock (`reports/phase5b5_run_lock.json`) records one attempt: started → label_free_done → labels_joined → completed;
 - the SHA-256 of the label-free stage, the final results and the manifest match the lock and the results.
 
-## 9. Record your environment (optional)
+## 9. The results dashboard (Phase 5C-d)
+
+A read-only Streamlit app that shows the committed results. It reads only four result JSON files (no dataset, no models, no rescoring), so it works without `data/raw/creditcard.csv`.
+
+```bash
+python -m pip install -r app/requirements.txt    # Streamlit 1.67.0 (needs Python 3.11 or newer)
+streamlit run app/streamlit_app.py               # opens http://localhost:8501
+```
+
+- **Pages:** Overview, Fixed-K explorer, Operations [H], Calibration, Missed frauds (post-hoc). Stop the app with Ctrl+C.
+- **Python version for deployment: 3.13.** Streamlit Community Cloud offers every Python version that still receives security updates (checked 2026-12-01), so 3.13 is available, and it matches the project's verified 3.13.6. The dashboard's own code uses only the standard library plus Streamlit, so another supported version would also work.
+- **Deploying on Streamlit Community Cloud** (free; the repository is public):
+  1. Sign in at share.streamlit.io with GitHub and allow access to the repository.
+  2. **Create app** → **Deploy a public app from GitHub**. Repository `Gervasio19/FraudGuard`, branch `main`, main file path `app/streamlit_app.py`.
+  3. **Advanced settings:** Python 3.13. No secrets are needed.
+  4. Optionally choose a custom subdomain, then **Deploy**. The first build takes a few minutes; the app redeploys on every push to `main`.
+  5. To change the Python version later, delete the app and deploy it again (the Cloud cannot change it in place).
+- Free apps sleep when idle and wake on the first visit.
+
+## 10. Record your environment (optional)
 
 ```bash
 python -m src.reproducibility.manifest environment --output /tmp/fg/environment_manifest.json
@@ -137,7 +157,7 @@ python -m src.reproducibility.manifest environment --output /tmp/fg/environment_
 
 It records your Python and package versions, the dataset fingerprint status, the Git commit and the frozen seeds, without absolute paths.
 
-## 10. Troubleshooting
+## 11. Troubleshooting
 
 | Problem | Cause and fix |
 |---|---|
@@ -148,4 +168,6 @@ It records your Python and package versions, the dataset fingerprint status, the
 | `HARD STOP: NumPy … found` | Install the pinned NumPy 2.3.2 (`pip install -r requirements.txt`) |
 | Many tests reported as skipped | The dataset is missing; add it to run the real-data tests |
 | `REFUSED: … result_exists` from the test runner | Expected: the final test ran once. Use Section 8 |
+| `ModuleNotFoundError: No module named 'streamlit'` | Run `python -m pip install -r app/requirements.txt` in the active environment |
+| The dashboard shows "Result file missing" | A file in `reports/` was moved or deleted; restore it with `git checkout -- reports/` |
 | Results differ slightly from the committed JSON | Check the fingerprint and the package versions; other library versions can change numerical results |
