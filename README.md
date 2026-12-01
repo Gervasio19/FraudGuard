@@ -1,12 +1,14 @@
 # FraudGuard
 
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://minhduc-fraudguard.streamlit.app/)
+
 Python 3.13 · pandas · NumPy · scikit-learn · SciPy · Matplotlib/Altair · Streamlit · unittest · Git
 
 FraudGuard ranks credit-card transactions by fraud risk, so that a review team with limited capacity sees the most likely frauds first. It uses the public, anonymized 2013 European card dataset (284,807 transactions over two days, 492 frauds). It is a portfolio project, not a production system.
 
 **Headline result.** On the held-out test period (52 frauds, ~6 evening hours of one day, 2013 public dataset), the Logistic Regression (champion) reached an average precision of 0.695 (95% interval [0.497, 0.860]) and ranked 37 of the 52 frauds (71%) into its top 50 alerts. A tuned gradient-boosting challenger was not reliably better: its average precision was +0.053 higher on the same 52 test frauds, but every pre-registered interval for that difference includes zero.
 
-**Live results dashboard:** [https://minhduc-fraudguard.streamlit.app/](https://minhduc-fraudguard.streamlit.app/). It is read-only and built only from the committed result JSON files; the free app may take about 30 seconds to wake up.
+**Live results dashboard:** [minhduc-fraudguard.streamlit.app](https://minhduc-fraudguard.streamlit.app/) (read-only, built from the committed result files; may take ~30 seconds to wake up).
 
 **Status:** complete (December 2026).
 
